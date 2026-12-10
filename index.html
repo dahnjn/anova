@@ -389,6 +389,63 @@ body.mode-solo .cell{
   body.mode-solo{overflow:hidden;height:100dvh;max-height:100dvh}
   body.mode-solo .game-container{height:100dvh;max-height:100dvh;min-height:0;overflow:hidden}
 }
+/* Shared instrument panel: same surfaces, type, and accents as the board and launch card. */
+.remaining-value{color:#e6d36a}
+.mined-value{color:#5dffb0}
+.lost-value{color:#8b97a8}
+.day-value,.destroyed-value,.current-cluster-penalty-display{text-shadow:none}
+.panel-title,.log-entry,.cluster-header,.cluster-legend,.current-cluster-legend,.btn,.panel-btn,.stats-title{font-family:'IBM Plex Mono',monospace}
+.teams-panel,.info-panel,.planet-container{
+  background:rgba(10,12,18,0.9);
+  border:1px solid rgba(150,176,204,0.16);
+  border-radius:12px;
+}
+.panel-title{letter-spacing:0.16em;font-size:0.62rem;color:#8b97a8;margin-bottom:8px}
+.team-card{background:rgba(16,18,26,0.92);border:1px solid color-mix(in srgb,var(--team,#3a4660) 42%,transparent);border-radius:8px;box-shadow:none}
+.team-card.active,.team-card.turn-now{border-color:var(--team,#00e7e7);box-shadow:none}
+.team-status{font-family:'IBM Plex Mono',monospace;letter-spacing:0.06em;border-radius:99px}
+.leaderboard-entry{background:rgba(16,18,26,0.92);border:1px solid rgba(150,176,204,0.12);border-radius:8px}
+.turn-banner,.pace-btn,.panel-btn,.launch-field input{
+  background:rgba(16,18,26,0.92);
+  border:1px solid rgba(150,176,204,0.2);
+}
+.pace-btn.active,.panel-btn.active{border-color:#67f6ff;color:#d9fbff;background:rgba(0,255,255,0.08)}
+.current-cluster-bar-container{border:1px solid rgba(150,176,204,0.28);border-radius:4px;background:rgba(255,255,255,0.06);box-shadow:none;backdrop-filter:none}
+.end-game-btn{background:transparent;border:1px solid rgba(255,107,107,0.75);border-radius:6px;color:#ff8d8d}
+.end-game-btn:hover{background:rgba(255,80,80,0.12)}
+.log-entry{border-left-width:2px;border-radius:0 4px 4px 0;background:transparent}
+.cell{border:1px solid rgba(255,255,255,0.72);background:rgba(232,236,242,0.78);box-shadow:none;color:#141820;backdrop-filter:none}
+.cell:hover:not(.closed){transform:scale(1.05);z-index:4}
+.cell.mined{background:rgba(8,10,16,0.9);border-width:1.5px;box-shadow:none}
+.cell.mined .anova-value,.cell .mined-val{text-shadow:none;font-weight:700;font-size:clamp(9px,1.25vmin,13px)}
+.cell.mined:hover{transform:scale(1.06);opacity:1}
+.cell.peeked{background:rgba(8,18,24,0.88);border-color:rgba(103,246,255,0.85);color:#e7fbff}
+.cell.peeked .anova-value{color:#d9fbff;text-shadow:none;font-weight:700}
+.cell.closed{opacity:1;filter:none;background:rgba(18,16,20,0.72);border:1px dashed rgba(255,255,255,0.28)}
+.cell.closed .anova-value{color:#c5c9d1!important;text-shadow:none!important;font-size:clamp(8px,1.1vmin,12px)!important;font-weight:600!important}
+.cell.cpu-aim{transform:scale(1.08);box-shadow:none;outline:1px solid var(--aim,#fff);outline-offset:1px}
+.cell.selected{transform:scale(1.06);box-shadow:none}
+.mining-overlay{background:rgba(5,6,10,0.72);backdrop-filter:blur(3px)}
+.mining-popup{background:rgba(10,12,18,0.97);border-width:1px;border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,0.55);padding:20px}
+.popup-anova-amount{letter-spacing:0.04em;font-size:2.4rem}
+.popup-mining-btn{background:rgba(16,18,26,0.96);border:1px solid rgba(255,255,255,0.16);border-radius:10px;box-shadow:none}
+.popup-mining-btn.fast{border-color:rgba(255,95,31,0.75)}
+.popup-mining-btn.medium{border-color:rgba(255,186,64,0.75)}
+.popup-mining-btn.slow{border-color:rgba(57,255,20,0.6)}
+.popup-mining-btn:hover{transform:translateY(-2px)}
+.winner-banner{background:rgba(10,12,18,0.97);border:1px solid rgba(93,255,176,0.45);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,0.55);padding:28px 32px}
+.winner-banner .winner-name,.stats-title,.winner-banner .btn{font-family:'IBM Plex Mono',monospace}
+.winner-banner .winner-name{font-size:1.45rem;letter-spacing:0.04em;margin-bottom:16px}
+.team-speed-chart{background:rgba(16,18,26,0.92);border:1px solid rgba(150,176,204,0.16);border-radius:10px}
+.zero-popup{background:rgba(5,6,10,0.78)}
+.zero-popup-inner{background:rgba(10,12,18,0.97);border:1px solid rgba(255,107,107,0.55);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,0.55);padding:28px 36px}
+.zero-title,.zero-lost-amount{text-shadow:none}
+.zero-confirm-btn{border-width:1px;border-radius:8px;font-family:'IBM Plex Mono',monospace}
+.penalty-notification{background:rgba(10,12,18,0.96);border-width:1px;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,0.45);backdrop-filter:none;min-width:280px;padding:16px 22px}
+body.mode-solo h1{text-shadow:0 0 14px rgba(0,255,255,0.4)}
+body.mode-solo .teams-panel,
+body.mode-solo .info-panel,
+body.mode-solo .planet-container{border-radius:12px}
 </style>
 </head>
 <body>
@@ -430,10 +487,10 @@ body.mode-solo .cell{
     <h1>ANOVA</h1>
     <div class="header-stats-stacked">
       <div class="header-stat-row"><span class="stat-label">DAY</span><span class="stat-value day-value" id="dayValue">1</span></div>
-      <div class="header-stat-row"><span class="stat-label">TOTAL REMAINING</span><span class="stat-value" style="color:#ffff00;text-shadow:0 0 20px rgba(255,255,0,0.5)" id="remainingValue">0</span></div>
-      <div class="header-stat-row"><span class="stat-label">TOTAL MINED</span><span class="stat-value" style="color:#00ff88;text-shadow:0 0 20px rgba(0,255,136,0.5)" id="minedValue">0</span></div>
+      <div class="header-stat-row"><span class="stat-label">TOTAL REMAINING</span><span class="stat-value remaining-value" id="remainingValue">0</span></div>
+      <div class="header-stat-row"><span class="stat-label">TOTAL MINED</span><span class="stat-value mined-value" id="minedValue">0</span></div>
       <div class="header-stat-row"><span class="stat-label">TOTAL DESTROYED</span><span class="stat-value destroyed-value" id="destroyedValue">0</span></div>
-      <div class="header-stat-row"><span class="stat-label">TOTAL LOST</span><span class="stat-value" style="color:#888" id="lostValue">0</span></div>
+      <div class="header-stat-row"><span class="stat-label">TOTAL LOST</span><span class="stat-value lost-value" id="lostValue">0</span></div>
     </div>
     <div class="header-current-cluster">
       <div style="display:flex;align-items:center;gap:12px">
@@ -686,8 +743,8 @@ function renderPlanet() {
       const peeked=gameMode==='solo'&&human&&human.memory&&human.memory[id]!=null&&!cell.mined&&!cell.closed;
       if(cell.mined&&cell.minedBy){
         const t=gameState.teams.find(t=>t.id===cell.minedBy),tc=t?t.color:'#888';
-        div.style.borderColor=tc;div.style.boxShadow=`0 0 15px ${tc}`;
-        div.innerHTML=`<span class="anova-value" style="color:${tc};text-shadow:0 0 20px ${tc},0 0 10px ${tc};font-size:1rem;font-weight:900">${cell.anova}</span>`;
+        div.style.borderColor=tc;div.style.setProperty('--cell-accent',tc);
+        div.innerHTML=`<span class="anova-value mined-val" style="color:${tc}">${cell.anova}</span>`;
       } else if(cell.closed){
         div.innerHTML=`<span class="anova-value">${cell.anova}</span>`;
       } else if(peeked){
@@ -723,7 +780,7 @@ function addPersistentArrows() {
     const rect=el.getBoundingClientRect(),cx=rect.left+rect.width/2-cr.left,cy=rect.top+rect.height/2-cr.top;
     dirs.forEach(dir=>{
       const a=document.createElement('div');a.textContent=dir;
-      a.style.cssText=`position:absolute;font-size:1.5rem;color:#ff4444;text-shadow:0 0 8px rgba(255,68,68,1);font-weight:bold;z-index:10;pointer-events:none;transform:translate(-50%,-50%);line-height:1`;
+      a.style.cssText=`position:absolute;font-size:0.72rem;color:#ff6a6a;text-shadow:none;font-weight:700;z-index:10;pointer-events:none;transform:translate(-50%,-50%);line-height:1;opacity:0.95`;
       const pos={'→':[cx+off,cy],'←':[cx-off,cy],'↓':[cx,cy+off],'↑':[cx,cy-off],'↘':[cx+off,cy+off],'↖':[cx-off,cy-off],'↙':[cx-off,cy+off],'↗':[cx+off,cy-off]}[dir];
       if(pos){a.style.left=pos[0]+'px';a.style.top=pos[1]+'px';container.appendChild(a);}
     });
@@ -749,6 +806,7 @@ function renderTeams() {
     const onTurn=team.id===gameState.selectedTeam&&team.status==='ready';
     const reading=gameMode==='solo'&&team.cpu&&onTurn&&soloCpuBusy&&!team.intent;
     div.className='team-card'+(onTurn?' active':'')+(team.status==='mining'?' mining':'')+(gameMode==='solo'&&onTurn?' turn-now':'');
+    div.style.setProperty('--team', team.color);
     const dot=`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${team.color};margin-right:4px;box-shadow:0 0 8px ${team.color}"></span>`;
     const st=team.intent?team.intent:reading?'Reading':team.status==='mining'?`Mining Until Day ${team.freeDay}`:'Ready';
     const statusClass=(reading||team.intent)?'reading':team.status;
@@ -881,7 +939,7 @@ function showMiningPopup(cell,team) {
     shield.appendChild(clone);
   }
   const popup=document.getElementById('miningPopup');
-  popup.style.display='block';popup.style.borderColor=team.color;popup.style.boxShadow=`0 0 40px ${team.color}33`;
+  popup.style.display='block';popup.style.borderColor=team.color;popup.style.boxShadow='0 18px 48px rgba(0,0,0,0.55)';
   document.getElementById('popupCellId').textContent=cell.id;
   const ad=document.getElementById('popupAnovaAmount');ad.textContent=`${cell.anova} ANOVA`;ad.style.color=team.color;ad.style.textShadow=`0 0 30px ${team.color}99`;
   document.getElementById('popupTeamName').textContent=team.name;document.getElementById('popupTeamName').style.color=team.color;
