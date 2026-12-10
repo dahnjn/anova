@@ -9,7 +9,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'IBM Plex Sans',sans-serif;background:#0a0a0f;color:#e0e0e0;height:100vh;overflow:hidden}
 .game-container{max-width:1400px;margin:0 auto;padding:8px 10px 10px 10px;height:100vh;display:flex;flex-direction:column}
-header{text-align:center;margin-bottom:8px}
+header{text-align:center;margin-bottom:8px;position:relative}
 h1{font-family:'IBM Plex Mono',monospace;font-size:4.6rem;font-weight:700;letter-spacing:0.345em;color:#ffffff;margin-bottom:2px;text-shadow:0 0 10px #fff,0 0 20px #00ffff,0 0 30px #00ffff,0 0 40px #00ffff}
 .header-stats-stacked{margin-top:10px;display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:20px;flex-wrap:wrap}
 .header-stat-row{display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -205,7 +205,7 @@ h1{font-family:'IBM Plex Mono',monospace;font-size:4.6rem;font-weight:700;letter
 .team-status.reading{background:#b026ff33;color:#e4c6ff}
 body.mode-solo .create-team-form{display:none}
 body.mode-solo #toggleValuesBtn{display:none!important}
-body.mode-solo #passBtn,body.mode-solo #newMatchBtn,body.mode-solo #menuBtn{display:block}
+body.mode-solo #passBtn,body.mode-solo #newMatchBtn{display:block}
 body.mode-solo .main-layout{grid-template-columns:240px minmax(0,1fr) 300px}
 body.mode-solo h1{font-size:3rem;letter-spacing:0.22em;margin-bottom:0}
 body.mode-solo header{margin-bottom:4px}
@@ -229,29 +229,53 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
 .pace-btn.active{border-color:#00ffff;color:#00ffff;background:rgba(0,255,255,0.08)}
 #passBtn,#newMatchBtn,#menuBtn{display:none}
 #passBtn:disabled{opacity:0.4;cursor:not-allowed}
-.launch-overlay{position:fixed;inset:0;z-index:5000;background:radial-gradient(ellipse at 50% 20%,#141428 0%,#07070c 55%,#050508 100%);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
-.launch-card{width:min(880px,100%);text-align:center}
-.launch-kicker{font-family:'IBM Plex Mono',monospace;letter-spacing:0.28em;color:#00ffff;font-size:0.72rem;margin-bottom:8px}
-.launch-card h2{font-family:'IBM Plex Mono',monospace;font-size:4rem;letter-spacing:0.28em;color:#fff;text-shadow:0 0 10px #fff,0 0 24px #00ffff;margin-bottom:8px}
-.launch-sub{color:#9aa;margin-bottom:22px;font-size:0.95rem}
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.mode-card{text-align:left;background:#12121c;border:1px solid #2c3348;border-radius:12px;padding:18px 18px 16px;cursor:pointer;color:#ddd;transition:transform .15s,border-color .15s,box-shadow .15s}
-.mode-card:hover{transform:translateY(-3px);border-color:#00ffff;box-shadow:0 10px 30px rgba(0,255,255,0.12)}
-.mode-card-solo{border-color:#3a2458}
-.mode-card-solo:hover{border-color:#d060ff;box-shadow:0 10px 30px rgba(176,38,255,0.16)}
-.mode-name{font-family:'IBM Plex Mono',monospace;font-weight:700;letter-spacing:0.12em;font-size:0.95rem;margin-bottom:8px;color:#fff}
-.mode-copy{font-size:0.86rem;color:#a3a8b4;line-height:1.45}
-.solo-setup{margin-top:18px;text-align:left;background:#12121c;border:1px solid #2c3348;border-radius:12px;padding:16px}
-.solo-setup h3{font-family:'IBM Plex Mono',monospace;letter-spacing:0.14em;font-size:0.85rem;color:#fff;margin-bottom:10px}
-.solo-name-row{display:flex;gap:8px;margin-bottom:12px}
-.solo-name-row input{flex:1;padding:10px 12px;background:#1a1a24;border:1px solid #3a3a4a;border-radius:6px;color:#fff;font-family:'IBM Plex Mono',monospace}
-.solo-name-row input:focus{outline:none;border-color:#00ffff}
-.persona-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.persona-card{background:#181822;border-radius:8px;padding:10px;border:1px solid #2a2a3a}
-.persona-card strong{font-family:'IBM Plex Mono',monospace;font-size:0.78rem;display:block;margin-bottom:2px}
-.persona-card em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.08em;color:#aaa}
-.persona-card p{font-size:0.75rem;color:#9aa;margin-top:6px;line-height:1.35}
-.launch-back{margin-top:10px;background:transparent;border:1px solid #3a3a4a;color:#aaa}
+.change-mode-btn{position:absolute;top:0;right:0;z-index:5;padding:6px 10px;background:rgba(10,10,16,0.72);border:1px solid #2a3348;border-radius:5px;color:#8b97a8;font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.14em;cursor:pointer;transition:border-color .15s,color .15s,box-shadow .15s}
+.change-mode-btn:hover{border-color:#00ffff;color:#00ffff;box-shadow:0 0 16px rgba(0,255,255,0.18)}
+.change-mode-btn[hidden]{display:none!important}
+.launch-overlay{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:28px 20px;overflow:auto;background:#07070c}
+.launch-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.launch-grid{position:absolute;inset:-20% -10%;background-image:linear-gradient(rgba(0,255,255,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.09) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse at 50% 42%,#000 0%,transparent 70%);animation:launchGrid 24s linear infinite}
+.launch-planet{position:absolute;width:min(680px,78vw);height:min(680px,78vw);left:50%;top:46%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 28%,#2a6d86 0%,#12344a 18%,#0b1a2c 42%,#070910 64%,transparent 72%);box-shadow:0 0 90px rgba(0,255,255,0.14),inset -50px -40px 90px rgba(0,0,0,0.55);animation:launchPlanet 16s ease-in-out infinite}
+.launch-orbit{position:absolute;width:min(760px,90vw);height:min(760px,90vw);left:50%;top:46%;margin-left:calc(min(760px,90vw)/-2);margin-top:calc(min(760px,90vw)/-2);border-radius:50%;border:1px solid rgba(0,255,255,0.16);border-top-color:rgba(0,255,255,0.7);border-right-color:rgba(255,0,168,0.35);animation:launchSpin 32s linear infinite}
+.launch-scan{position:absolute;left:0;right:0;top:0;height:140px;background:linear-gradient(transparent,rgba(0,255,255,0.07),transparent);animation:launchScan 9s linear infinite}
+@keyframes launchGrid{from{transform:translateY(0)}to{transform:translateY(46px)}}
+@keyframes launchPlanet{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-48%) scale(1.025)}}
+@keyframes launchSpin{to{transform:rotate(360deg)}}
+@keyframes launchScan{from{transform:translateY(-160px)}to{transform:translateY(100vh)}}
+@keyframes launchRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.launch-card{position:relative;z-index:1;width:min(1040px,100%);text-align:center;animation:launchRise .42s ease both}
+.launch-kicker{font-family:'IBM Plex Mono',monospace;letter-spacing:0.32em;color:#00ffff;font-size:0.72rem;margin-bottom:6px;text-shadow:0 0 12px rgba(0,255,255,0.65)}
+.launch-card h2{font-family:'IBM Plex Mono',monospace;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:0.28em;color:#fff;text-shadow:0 0 10px #fff,0 0 24px #00ffff,0 0 48px rgba(0,255,255,0.45);margin-bottom:6px}
+.launch-sub{color:#9aa4b5;margin-bottom:22px;font-size:0.95rem}
+.mode-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:stretch}
+.launch-choice{display:flex;flex-direction:column;text-align:left;background:rgba(10,10,16,0.92);border:1px solid #2c3348;border-radius:14px;padding:18px 18px 16px;color:#ddd;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.launch-choice-solo{border-color:#3a2a55}
+.launch-choice-solo:hover{transform:translateY(-4px);border-color:#d060ff;box-shadow:0 16px 40px rgba(176,38,255,0.16)}
+.launch-choice-class:hover{transform:translateY(-4px);border-color:#00ffff;box-shadow:0 16px 40px rgba(0,255,255,0.14)}
+.choice-kicker{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.18em;color:#8b97a8;margin-bottom:6px}
+.launch-choice h3{font-family:'IBM Plex Mono',monospace;font-size:1.15rem;letter-spacing:0.08em;color:#fff;margin-bottom:6px}
+.choice-copy{font-size:0.86rem;color:#a3a8b8;line-height:1.45;margin-bottom:12px}
+.rival-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.rival{border:1px solid color-mix(in srgb,var(--rival) 50%,transparent);background:color-mix(in srgb,var(--rival) 14%,#101018);border-radius:8px;padding:8px 6px 7px;text-align:center;transition:transform .15s ease,box-shadow .15s ease}
+.rival:hover{transform:translateY(-2px);box-shadow:0 0 16px color-mix(in srgb,var(--rival) 35%,transparent)}
+.rival b{display:block;color:var(--rival);font-family:'IBM Plex Mono',monospace;font-size:0.78rem;letter-spacing:0.08em}
+.rival span{display:block;margin-top:3px;font-family:'IBM Plex Mono',monospace;font-size:0.56rem;letter-spacing:0.12em;color:#b7c0ce}
+.launch-field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.launch-field label{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.14em;color:#8b97a8}
+.launch-field input{padding:10px 12px;background:#14141e;border:1px solid #3a3a4a;border-radius:6px;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:0.95rem}
+.launch-field input:focus{outline:none;border-color:#00ffff;box-shadow:0 0 0 3px rgba(0,255,255,0.12)}
+.intro-pace{margin-bottom:12px}
+.intro-pace .pace-btn{padding:7px 6px;font-size:0.62rem}
+.choice-go{margin-top:auto;width:100%;padding:11px 12px;font-size:0.78rem;letter-spacing:0.12em}
+.launch-choice-class .choice-go{background:transparent;color:#d7fbff;border:1px solid #00cccc;box-shadow:inset 0 0 0 1px rgba(0,255,255,0.15)}
+.launch-choice-class .choice-go:hover{background:rgba(0,255,255,0.1);color:#fff}
+.class-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.class-chips span{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:#9eefff;border:1px solid rgba(0,255,255,0.35);border-radius:99px;padding:4px 8px;background:rgba(0,255,255,0.06)}
+.choice-go:focus-visible,.change-mode-btn:focus-visible,.pace-btn:focus-visible,.launch-field input:focus-visible{outline:2px solid #00ffff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .launch-grid,.launch-planet,.launch-orbit,.launch-scan,.launch-card{animation:none}
+  .launch-choice,.rival{transition:none}
+}
 @media (max-width:1180px){
   h1{font-size:2.6rem;letter-spacing:0.18em}
   .main-layout,.body.mode-solo .main-layout,body.mode-solo .main-layout{grid-template-columns:200px minmax(0,1fr) 230px}
@@ -259,7 +283,6 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
   .planet-grid,.planet-row{gap:14px}
   .planet-backdrop{width:360px;height:360px}
   .atmosphere{width:380px;height:380px}
-  .launch-card h2{font-size:2.6rem;letter-spacing:0.18em}
 }
 @media (max-width:860px){
   body{overflow:auto;height:auto}
@@ -269,7 +292,8 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
   .planet-grid,.planet-row,body.mode-solo .planet-grid,body.mode-solo .planet-row{gap:6px}
   .planet-backdrop,body.mode-solo .planet-backdrop{width:280px;height:280px}
   .atmosphere,body.mode-solo .atmosphere{width:300px;height:300px}
-  .mode-grid,.persona-row{grid-template-columns:1fr}
+  .mode-grid{grid-template-columns:1fr}
+  .launch-card h2{letter-spacing:0.16em}
   .mining-popup{min-width:0;width:calc(100vw - 20px);padding:16px}
   .mining-popup-options{flex-direction:column}
   .header-stats-stacked{gap:10px}
@@ -284,50 +308,56 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
 </head>
 <body>
 <div class="launch-overlay" id="launchOverlay">
+  <div class="launch-sky" aria-hidden="true">
+    <div class="launch-grid"></div>
+    <div class="launch-planet"></div>
+    <div class="launch-orbit"></div>
+    <div class="launch-scan"></div>
+  </div>
   <div class="launch-card">
     <div class="launch-kicker">CRUST EXTRACTION</div>
     <h2>ANOVA</h2>
-    <p class="launch-sub">Same planet, same rules. Pick the table you are sitting at.</p>
-    <div class="mode-grid" id="modeGrid">
-      <button class="mode-card" onclick="chooseClassroom()">
-        <div class="mode-name">CLASSROOM</div>
-        <div class="mode-copy">Facilitator mode. Name every team, reveal values when you want them, save the session, and run the room.</div>
-      </button>
-      <button class="mode-card mode-card-solo" onclick="showSoloSetup()">
-        <div class="mode-name">SOLO VS 3 CPUs</div>
-        <div class="mode-copy">You mine directly against Blaze, Vector, and Lumen. They follow the rules and play very differently.</div>
-      </button>
-    </div>
-    <div class="solo-setup" id="soloSetup" style="display:none">
-      <h3>YOUR CALLSIGN</h3>
-      <div class="solo-name-row">
-        <input type="text" id="soloNameInput" maxlength="12" value="PILOT" autocomplete="off" placeholder="Name">
-        <button class="btn btn-primary" onclick="startSoloMatch()">LAUNCH</button>
-      </div>
-      <div class="persona-row">
-        <div class="persona-card" style="border-color:#FF5F1F55">
-          <strong style="color:#FF5F1F">BLAZE</strong>
-          <em>THE SPRINTER</em>
-          <p>Tears value out fast, risks the cluster, and will scorch a row to steal a lead.</p>
+    <p class="launch-sub">Same planet. Same rules. Choose your seat.</p>
+    <div class="mode-grid">
+      <section class="launch-choice launch-choice-solo">
+        <div class="choice-kicker">1 PLAYER</div>
+        <h3>SOLO VS 3 CPUs</h3>
+        <p class="choice-copy">You mine the crust. Three rivals play every real rule, and none of them the same way.</p>
+        <div class="rival-row">
+          <div class="rival" style="--rival:#FF5F1F"><b>BLAZE</b><span>SPRINTER</span></div>
+          <div class="rival" style="--rival:#B026FF"><b>VECTOR</b><span>CALCULATOR</span></div>
+          <div class="rival" style="--rival:#39FF14"><b>LUMEN</b><span>ARCHIVIST</span></div>
         </div>
-        <div class="persona-card" style="border-color:#B026FF55">
-          <strong style="color:#B026FF">VECTOR</strong>
-          <em>THE CALCULATOR</em>
-          <p>Reads the cluster ledger. Dumps the penalty on whoever is already feeding it.</p>
+        <div class="launch-field">
+          <label for="soloNameInput">YOUR CALLSIGN</label>
+          <input type="text" id="soloNameInput" maxlength="12" value="PILOT" autocomplete="off" placeholder="Name">
         </div>
-        <div class="persona-card" style="border-color:#39FF1455">
-          <strong style="color:#39FF14">LUMEN</strong>
-          <em>THE ARCHIVIST</em>
-          <p>Banks clean ANOVA and almost never feeds a cluster. Patient, then punishing.</p>
+        <div class="pace-row intro-pace" id="introPace">
+          <span>CPU PACE</span>
+          <button type="button" class="pace-btn" data-pace="slow" onclick="setPace('slow')">SLOW</button>
+          <button type="button" class="pace-btn active" data-pace="normal" onclick="setPace('normal')">NORM</button>
+          <button type="button" class="pace-btn" data-pace="fast" onclick="setPace('fast')">FAST</button>
+          <button type="button" class="pace-btn" data-pace="instant" onclick="setPace('instant')">INSTANT</button>
         </div>
-      </div>
-      <p class="rules-hint">Click a cell to read it, then pick FAST, MEDIUM, or CAREFUL. A zero seals its row and column. Every 100 destroyed, the biggest contributor is penalized. CPUs never see hidden values — only the board, the arrows, and what they have personally opened.</p>
-      <button class="btn launch-back" onclick="hideSoloSetup()">BACK</button>
+        <button class="btn btn-primary choice-go" onclick="startSoloMatch()">LAUNCH MATCH</button>
+      </section>
+      <section class="launch-choice launch-choice-class">
+        <div class="choice-kicker">FACILITATOR</div>
+        <h3>CLASSROOM</h3>
+        <p class="choice-copy">The classic table. Name every team, reveal the board when the room is ready, and run the day.</p>
+        <div class="class-chips">
+          <span>NAME TEAMS</span>
+          <span>REVEAL VALUES</span>
+          <span>SAVE THE ROOM</span>
+        </div>
+        <button class="btn choice-go" onclick="chooseClassroom()">OPEN THE TABLE</button>
+      </section>
     </div>
   </div>
 </div>
 <div class="game-container">
   <header>
+    <button type="button" id="changeModeBtn" class="change-mode-btn" hidden onclick="backToMenu()">CHANGE MODE</button>
     <h1>ANOVA</h1>
     <div class="header-stats-stacked">
       <div class="header-stat-row"><span class="stat-label">DAY</span><span class="stat-value day-value" id="dayValue">1</span></div>
@@ -397,7 +427,6 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
         <div class="panel-buttons">
           <button class="panel-btn" id="passBtn" onclick="humanPass()">PASS DAY</button>
           <button class="panel-btn" id="newMatchBtn" onclick="startSoloMatch()">NEW MATCH</button>
-          <button class="panel-btn" id="menuBtn" onclick="backToMenu()">MENU</button>
         </div>
         <button class="btn end-game-btn" onclick="endGame()">END GAME</button>
       </div>
@@ -1115,6 +1144,7 @@ function loadGame(event) {
       if(gameMode==='solo') showingValues=false;
       document.body.classList.toggle('mode-solo', gameMode==='solo');
       document.getElementById('launchOverlay').style.display='none';
+      setChangeModeVisible(true);
       document.getElementById('soloExtras').style.display=gameMode==='solo'?'block':'none';
       document.getElementById('toggleValuesBtn').textContent=showingValues?'HIDE VALUES':'SHOW VALUES';document.getElementById('toggleValuesBtn').classList.toggle('active',showingValues);
       document.getElementById('toggleMinedBtn').textContent=showingMined?'HIDE MINED':'SHOW MINED';document.getElementById('toggleMinedBtn').classList.toggle('active',showingMined);
@@ -1136,23 +1166,18 @@ function closeTransientUi(){
     const el=document.getElementById(id);if(el) el.style.display='none';
   });
 }
+function setChangeModeVisible(on){
+  const b=document.getElementById('changeModeBtn');
+  if(b) b.hidden=!on;
+}
 function chooseClassroom(){
   gameMode='classroom';
   document.body.classList.remove('mode-solo','your-turn');
   document.getElementById('launchOverlay').style.display='none';
   document.getElementById('soloExtras').style.display='none';
+  setChangeModeVisible(true);
   const input=document.getElementById('teamNameInput');
   if(input) input.focus();
-}
-function showSoloSetup(){
-  document.getElementById('modeGrid').style.display='none';
-  document.getElementById('soloSetup').style.display='block';
-  const input=document.getElementById('soloNameInput');
-  if(input){input.focus();input.select();}
-}
-function hideSoloSetup(){
-  document.getElementById('soloSetup').style.display='none';
-  document.getElementById('modeGrid').style.display='grid';
 }
 function cleanCallsign(raw){
   let name=String(raw||'').trim().slice(0,12);
@@ -1164,7 +1189,7 @@ function cleanCallsign(raw){
 function setPace(p){
   if(!SOLO_PACE[p]) return;
   soloPace=p;
-  document.querySelectorAll('#paceRow .pace-btn').forEach(b=>b.classList.toggle('active', b.dataset.pace===p));
+  document.querySelectorAll('.pace-btn').forEach(b=>b.classList.toggle('active', b.dataset.pace===p));
 }
 function backToMenu(){
   gameMode=null;
@@ -1173,9 +1198,8 @@ function backToMenu(){
   soloCpuBusy=false;
   resetGame();
   document.getElementById('launchOverlay').style.display='flex';
-  document.getElementById('soloSetup').style.display='none';
-  document.getElementById('modeGrid').style.display='grid';
   document.getElementById('soloExtras').style.display='none';
+  setChangeModeVisible(false);
   const menu=document.getElementById('backToMenuBtn');
   if(menu) menu.style.display='none';
 }
@@ -1204,6 +1228,7 @@ function startSoloMatch(nameOverride){
   document.body.classList.add('mode-solo','your-turn');
   document.getElementById('launchOverlay').style.display='none';
   document.getElementById('soloExtras').style.display='block';
+  setChangeModeVisible(true);
   document.getElementById('overlay').style.display='none';
   document.getElementById('winnerBanner').style.display='none';
   const menu=document.getElementById('backToMenuBtn');
