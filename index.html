@@ -243,15 +243,11 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
 @keyframes launchSpin{to{transform:rotate(360deg)}}
 @keyframes launchScan{from{transform:translateY(-160px)}to{transform:translateY(100vh)}}
 @keyframes launchRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.launch-card{position:relative;z-index:1;width:min(1040px,100%);text-align:center;animation:launchRise .42s ease both}
+.launch-card{position:relative;z-index:1;width:min(440px,100%);text-align:center;animation:launchRise .42s ease both}
 .launch-kicker{font-family:'IBM Plex Mono',monospace;letter-spacing:0.32em;color:#00ffff;font-size:0.72rem;margin-bottom:6px;text-shadow:0 0 12px rgba(0,255,255,0.65)}
 .launch-card h2{font-family:'IBM Plex Mono',monospace;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:0.28em;color:#fff;text-shadow:0 0 10px #fff,0 0 24px #00ffff,0 0 48px rgba(0,255,255,0.45);margin-bottom:6px}
 .launch-sub{color:#9aa4b5;margin-bottom:22px;font-size:0.95rem}
-.mode-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:16px;align-items:stretch}
-.launch-choice{display:flex;flex-direction:column;text-align:left;background:rgba(10,10,16,0.92);border:1px solid #2c3348;border-radius:14px;padding:18px 18px 16px;color:#ddd;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-.launch-choice-solo{border-color:#3a2a55}
-.launch-choice-solo:hover{transform:translateY(-4px);border-color:#d060ff;box-shadow:0 16px 40px rgba(176,38,255,0.16)}
-.launch-choice-class:hover{transform:translateY(-4px);border-color:#00ffff;box-shadow:0 16px 40px rgba(0,255,255,0.14)}
+.launch-choice{display:flex;flex-direction:column;text-align:left;background:rgba(10,10,16,0.92);border:1px solid #3a2a55;border-radius:14px;padding:18px 18px 16px;color:#ddd;box-shadow:0 18px 50px rgba(0,0,0,0.35)}
 .choice-kicker{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.18em;color:#8b97a8;margin-bottom:6px}
 .launch-choice h3{font-family:'IBM Plex Mono',monospace;font-size:1.15rem;letter-spacing:0.08em;color:#fff;margin-bottom:6px}
 .choice-copy{font-size:0.86rem;color:#a3a8b8;line-height:1.45;margin-bottom:12px}
@@ -266,11 +262,7 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
 .launch-field input:focus{outline:none;border-color:#00ffff;box-shadow:0 0 0 3px rgba(0,255,255,0.12)}
 .intro-pace{margin-bottom:12px}
 .intro-pace .pace-btn{padding:7px 6px;font-size:0.62rem}
-.choice-go{margin-top:auto;width:100%;padding:11px 12px;font-size:0.78rem;letter-spacing:0.12em}
-.launch-choice-class .choice-go{background:transparent;color:#d7fbff;border:1px solid #00cccc;box-shadow:inset 0 0 0 1px rgba(0,255,255,0.15)}
-.launch-choice-class .choice-go:hover{background:rgba(0,255,255,0.1);color:#fff}
-.class-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.class-chips span{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:#9eefff;border:1px solid rgba(0,255,255,0.35);border-radius:99px;padding:4px 8px;background:rgba(0,255,255,0.06)}
+.choice-go{width:100%;padding:11px 12px;font-size:0.78rem;letter-spacing:0.12em}
 .choice-go:focus-visible,.change-mode-btn:focus-visible,.pace-btn:focus-visible,.launch-field input:focus-visible{outline:2px solid #00ffff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){
   .launch-grid,.launch-planet,.launch-orbit,.launch-scan,.launch-card{animation:none}
@@ -292,7 +284,6 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
   .planet-grid,.planet-row,body.mode-solo .planet-grid,body.mode-solo .planet-row{gap:6px}
   .planet-backdrop,body.mode-solo .planet-backdrop{width:280px;height:280px}
   .atmosphere,body.mode-solo .atmosphere{width:300px;height:300px}
-  .mode-grid{grid-template-columns:1fr}
   .launch-card h2{letter-spacing:0.16em}
   .mining-popup{min-width:0;width:calc(100vw - 20px);padding:16px}
   .mining-popup-options{flex-direction:column}
@@ -317,47 +308,34 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
   <div class="launch-card">
     <div class="launch-kicker">CRUST EXTRACTION</div>
     <h2>ANOVA</h2>
-    <p class="launch-sub">Same planet. Same rules. Choose your seat.</p>
-    <div class="mode-grid">
-      <section class="launch-choice launch-choice-solo">
-        <div class="choice-kicker">1 PLAYER</div>
-        <h3>SOLO VS 3 CPUs</h3>
-        <p class="choice-copy">You mine the crust. Three rivals play every real rule, and none of them the same way.</p>
-        <div class="rival-row">
-          <div class="rival" style="--rival:#FF5F1F"><b>BLAZE</b><span>SPRINTER</span></div>
-          <div class="rival" style="--rival:#B026FF"><b>VECTOR</b><span>CALCULATOR</span></div>
-          <div class="rival" style="--rival:#39FF14"><b>LUMEN</b><span>ARCHIVIST</span></div>
-        </div>
-        <div class="launch-field">
-          <label for="soloNameInput">YOUR CALLSIGN</label>
-          <input type="text" id="soloNameInput" maxlength="12" value="PILOT" autocomplete="off" placeholder="Name">
-        </div>
-        <div class="pace-row intro-pace" id="introPace">
-          <span>CPU PACE</span>
-          <button type="button" class="pace-btn" data-pace="slow" onclick="setPace('slow')">SLOW</button>
-          <button type="button" class="pace-btn active" data-pace="normal" onclick="setPace('normal')">NORM</button>
-          <button type="button" class="pace-btn" data-pace="fast" onclick="setPace('fast')">FAST</button>
-          <button type="button" class="pace-btn" data-pace="instant" onclick="setPace('instant')">INSTANT</button>
-        </div>
-        <button class="btn btn-primary choice-go" onclick="startSoloMatch()">LAUNCH MATCH</button>
-      </section>
-      <section class="launch-choice launch-choice-class">
-        <div class="choice-kicker">FACILITATOR</div>
-        <h3>CLASSROOM</h3>
-        <p class="choice-copy">The classic table. Name every team, reveal the board when the room is ready, and run the day.</p>
-        <div class="class-chips">
-          <span>NAME TEAMS</span>
-          <span>REVEAL VALUES</span>
-          <span>SAVE THE ROOM</span>
-        </div>
-        <button class="btn choice-go" onclick="chooseClassroom()">OPEN THE TABLE</button>
-      </section>
-    </div>
+    <p class="launch-sub">Same planet. Same rules. Three rivals.</p>
+    <section class="launch-choice">
+      <div class="choice-kicker">1 PLAYER</div>
+      <h3>SOLO VS 3 CPUs</h3>
+      <p class="choice-copy">You mine the crust. Blaze, Vector, and Lumen play every real rule, and none of them the same way.</p>
+      <div class="rival-row">
+        <div class="rival" style="--rival:#FF5F1F"><b>BLAZE</b><span>SPRINTER</span></div>
+        <div class="rival" style="--rival:#B026FF"><b>VECTOR</b><span>CALCULATOR</span></div>
+        <div class="rival" style="--rival:#39FF14"><b>LUMEN</b><span>ARCHIVIST</span></div>
+      </div>
+      <div class="launch-field">
+        <label for="soloNameInput">TEAM NAME</label>
+        <input type="text" id="soloNameInput" maxlength="12" value="" autocomplete="off" placeholder="Team name...">
+      </div>
+      <div class="pace-row intro-pace" id="introPace">
+        <span>CPU PACE</span>
+        <button type="button" class="pace-btn" data-pace="slow" onclick="setPace('slow')">SLOW</button>
+        <button type="button" class="pace-btn active" data-pace="normal" onclick="setPace('normal')">NORM</button>
+        <button type="button" class="pace-btn" data-pace="fast" onclick="setPace('fast')">FAST</button>
+        <button type="button" class="pace-btn" data-pace="instant" onclick="setPace('instant')">INSTANT</button>
+      </div>
+      <button class="btn btn-primary choice-go" onclick="startSoloMatch()">LAUNCH MATCH</button>
+    </section>
   </div>
 </div>
 <div class="game-container">
   <header>
-    <button type="button" id="changeModeBtn" class="change-mode-btn" hidden onclick="backToMenu()">CHANGE MODE</button>
+    <button type="button" id="changeModeBtn" class="change-mode-btn" hidden onclick="backToMenu()">SETUP</button>
     <h1>ANOVA</h1>
     <div class="header-stats-stacked">
       <div class="header-stat-row"><span class="stat-label">DAY</span><span class="stat-value day-value" id="dayValue">1</span></div>
@@ -441,7 +419,7 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
   <div class="winner-name" id="winnerName"></div>
   <div id="finalScores"></div>
   <button class="btn btn-primary" id="newGameBtn" onclick="resetGame()">NEW GAME</button>
-  <button class="btn btn-pass" id="backToMenuBtn" style="display:none;margin-top:12px" onclick="backToMenu()">MAIN MENU</button>
+  <button class="btn btn-pass" id="backToMenuBtn" style="display:none;margin-top:12px" onclick="backToMenu()">SETUP</button>
 </div>
 
 <!-- Mining popup -->
@@ -505,7 +483,7 @@ let gameState = {
   clusterContributions:{}, totalLost:0
 };
 let gameMode = null;
-let humanName = 'PILOT';
+let humanName = 'Team 1';
 let soloPace = 'normal';
 let soloTimer = null;
 let soloCpuBusy = false;
@@ -1181,7 +1159,7 @@ function chooseClassroom(){
 }
 function cleanCallsign(raw){
   let name=String(raw||'').trim().slice(0,12);
-  if(!name) name='PILOT';
+  if(!name) name='Team 1';
   const upper=name.toUpperCase();
   if(upper==='BLAZE'||upper==='VECTOR'||upper==='LUMEN') name=name.slice(0,10)+'2';
   return name;
