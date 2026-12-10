@@ -248,9 +248,7 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
 .launch-card h2{font-family:'IBM Plex Mono',monospace;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:0.28em;color:#fff;text-shadow:0 0 10px #fff,0 0 24px #00ffff,0 0 48px rgba(0,255,255,0.45);margin-bottom:6px}
 .launch-sub{color:#9aa4b5;margin-bottom:22px;font-size:0.95rem}
 .launch-choice{display:flex;flex-direction:column;text-align:left;background:rgba(10,10,16,0.92);border:1px solid #3a2a55;border-radius:14px;padding:18px 18px 16px;color:#ddd;box-shadow:0 18px 50px rgba(0,0,0,0.35)}
-.choice-kicker{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.18em;color:#8b97a8;margin-bottom:6px}
-.launch-choice h3{font-family:'IBM Plex Mono',monospace;font-size:1.15rem;letter-spacing:0.08em;color:#fff;margin-bottom:6px}
-.choice-copy{font-size:0.86rem;color:#a3a8b8;line-height:1.45;margin-bottom:12px}
+.team-name-heading{font-family:'IBM Plex Mono',monospace;font-size:0.95rem;font-weight:700;letter-spacing:0.14em;color:#fff;margin-bottom:8px}
 .rival-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .rival{border:1px solid color-mix(in srgb,var(--rival) 50%,transparent);background:color-mix(in srgb,var(--rival) 14%,#101018);border-radius:8px;padding:8px 6px 7px;text-align:center;transition:transform .15s ease,box-shadow .15s ease}
 .rival:hover{transform:translateY(-2px);box-shadow:0 0 16px color-mix(in srgb,var(--rival) 35%,transparent)}
@@ -310,16 +308,8 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
     <h2>ANOVA</h2>
     <p class="launch-sub">Same planet. Same rules. Three rivals.</p>
     <section class="launch-choice">
-      <div class="choice-kicker">1 PLAYER</div>
-      <h3>SOLO VS 3 CPUs</h3>
-      <p class="choice-copy">You mine the crust. Blaze, Vector, and Lumen play every real rule, and none of them the same way.</p>
-      <div class="rival-row">
-        <div class="rival" style="--rival:#FF5F1F"><b>BLAZE</b><span>SPRINTER</span></div>
-        <div class="rival" style="--rival:#B026FF"><b>VECTOR</b><span>CALCULATOR</span></div>
-        <div class="rival" style="--rival:#39FF14"><b>LUMEN</b><span>ARCHIVIST</span></div>
-      </div>
       <div class="launch-field">
-        <label for="soloNameInput">TEAM NAME</label>
+        <label class="team-name-heading" for="soloNameInput">YOUR TEAM NAME</label>
         <input type="text" id="soloNameInput" maxlength="12" value="" autocomplete="off" placeholder="Team name...">
       </div>
       <div class="pace-row intro-pace" id="introPace">
@@ -328,6 +318,11 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
         <button type="button" class="pace-btn active" data-pace="normal" onclick="setPace('normal')">NORM</button>
         <button type="button" class="pace-btn" data-pace="fast" onclick="setPace('fast')">FAST</button>
         <button type="button" class="pace-btn" data-pace="instant" onclick="setPace('instant')">INSTANT</button>
+      </div>
+      <div class="rival-row">
+        <div class="rival" style="--rival:#FF5F1F"><b>BLAZE</b><span>SPRINTER</span></div>
+        <div class="rival" style="--rival:#B026FF"><b>VECTOR</b><span>CALCULATOR</span></div>
+        <div class="rival" style="--rival:#39FF14"><b>LUMEN</b><span>ARCHIVIST</span></div>
       </div>
       <button class="btn btn-primary choice-go" onclick="startSoloMatch()">LAUNCH MATCH</button>
     </section>
