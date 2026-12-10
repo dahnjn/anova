@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <title>ANOVA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%2300ffff' font-family='monospace'%3EA%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'IBM Plex Sans',sans-serif;background:#0a0a0f;color:#e0e0e0;height:100vh;overflow:hidden}
 .game-container{max-width:1400px;margin:0 auto;padding:8px 10px 10px 10px;height:100vh;display:flex;flex-direction:column}
-header{text-align:center;margin-bottom:8px}
+header{text-align:center;margin-bottom:8px;position:relative}
 h1{font-family:'IBM Plex Mono',monospace;font-size:4.6rem;font-weight:700;letter-spacing:0.345em;color:#ffffff;margin-bottom:2px;text-shadow:0 0 10px #fff,0 0 20px #00ffff,0 0 30px #00ffff,0 0 40px #00ffff}
 .header-stats-stacked{margin-top:10px;display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:20px;flex-wrap:wrap}
 .header-stat-row{display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -194,18 +195,302 @@ h1{font-family:'IBM Plex Mono',monospace;font-size:4.6rem;font-weight:700;letter
   100%{opacity:0;transform:scale(0);filter:brightness(0);clip-path:inset(50% 50% 50% 50%)}
 }
 .cell.glitch-vanish{animation:glitchVanish 1.1s ease-in forwards;pointer-events:none}
+.cell.peeked{background:rgba(0,30,40,0.72);border-color:rgba(0,255,255,0.75);color:#e9ffff}
+.cell.cpu-aim{transform:scale(1.28);z-index:6;border-color:var(--aim,#fff)!important;box-shadow:0 0 16px var(--aim,#fff);animation:aimPulse .55s ease-in-out infinite}
+@keyframes aimPulse{0%,100%{box-shadow:0 0 8px var(--aim,#fff)}50%{box-shadow:0 0 26px var(--aim,#fff)}}
+.team-card.turn-now{animation:turnPulse 1.4s ease-in-out infinite}
+@keyframes turnPulse{0%,100%{box-shadow:0 0 0 rgba(0,255,255,0)}50%{box-shadow:0 0 16px rgba(0,255,255,0.28)}}
+.team-persona{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.08em;color:#9ad;margin:-2px 0 4px}
+.team-last{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;color:#bbb;margin-top:4px;line-height:1.35}
+.team-status.reading{background:#b026ff33;color:#e4c6ff}
+body.mode-solo .create-team-form{display:none}
+body.mode-solo #toggleValuesBtn{display:none!important}
+body.mode-solo #passBtn,body.mode-solo #newMatchBtn{display:block}
+body.mode-solo .main-layout{grid-template-columns:240px minmax(0,1fr) 300px}
+body.mode-solo h1{font-size:3rem;letter-spacing:0.22em;margin-bottom:0}
+body.mode-solo header{margin-bottom:4px}
+body.mode-solo .header-stats-stacked{margin-top:4px;gap:12px}
+body.mode-solo .stat-value{font-size:1.45rem}
+body.mode-solo .planet-container{padding:8px}
+body.mode-solo .cell{width:34px;height:34px;font-size:0.66rem}
+body.mode-solo .planet-grid,body.mode-solo .planet-row{gap:12px}
+body.mode-solo .planet-backdrop{width:430px;height:430px}
+body.mode-solo .atmosphere{width:450px;height:450px}
+body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255,255,0.35),0 0 28px rgba(0,255,255,0.08)}
+.turn-banner{font-family:'IBM Plex Mono',monospace;font-size:0.78rem;line-height:1.35;color:#eee;background:#1a1a24;border:1px solid #2e3a4a;border-radius:6px;padding:8px 10px;margin-bottom:10px;min-height:46px}
+.rules-hint{font-family:'IBM Plex Mono',monospace;font-size:0.62rem;color:#8a93a3;line-height:1.45;margin:-4px 0 10px}
+.solo-log{max-height:168px;overflow-y:auto;margin-bottom:8px}
+.solo-log .log-entry:first-child{background:rgba(255,255,255,0.045);color:#ddd}
+.solo-day{color:#00ffff;margin-right:4px}
+.solo-reason{color:#9aa;font-size:0.6rem;margin-top:2px;line-height:1.35}
+.pace-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 8px}
+.pace-row span{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:#888;letter-spacing:0.08em;margin-right:2px}
+.pace-btn{flex:1;padding:5px 4px;background:#1a1a24;border:1px solid #3a3a4a;border-radius:4px;color:#aaa;font-family:'IBM Plex Mono',monospace;font-size:0.58rem;cursor:pointer}
+.pace-btn.active{border-color:#00ffff;color:#00ffff;background:rgba(0,255,255,0.08)}
+#passBtn,#newMatchBtn,#menuBtn{display:none}
+#passBtn:disabled{opacity:0.4;cursor:not-allowed}
+.change-mode-btn{position:absolute;top:0;right:0;z-index:5;padding:6px 10px;background:rgba(10,10,16,0.72);border:1px solid #2a3348;border-radius:5px;color:#8b97a8;font-family:'IBM Plex Mono',monospace;font-size:0.62rem;letter-spacing:0.14em;cursor:pointer;transition:border-color .15s,color .15s,box-shadow .15s}
+.change-mode-btn:hover{border-color:#00ffff;color:#00ffff;box-shadow:0 0 16px rgba(0,255,255,0.18)}
+.change-mode-btn[hidden]{display:none!important}
+.launch-overlay{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:28px 20px;overflow:auto;background:#07070c}
+.launch-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.launch-grid{position:absolute;inset:-20% -10%;background-image:linear-gradient(rgba(0,255,255,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.09) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse at 50% 42%,#000 0%,transparent 70%);animation:launchGrid 24s linear infinite}
+.launch-planet{position:absolute;width:min(680px,78vw);height:min(680px,78vw);left:50%;top:46%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 28%,#2a6d86 0%,#12344a 18%,#0b1a2c 42%,#070910 64%,transparent 72%);box-shadow:0 0 90px rgba(0,255,255,0.14),inset -50px -40px 90px rgba(0,0,0,0.55);animation:launchPlanet 16s ease-in-out infinite}
+.launch-orbit{position:absolute;width:min(760px,90vw);height:min(760px,90vw);left:50%;top:46%;margin-left:calc(min(760px,90vw)/-2);margin-top:calc(min(760px,90vw)/-2);border-radius:50%;border:1px solid rgba(0,255,255,0.16);border-top-color:rgba(0,255,255,0.7);border-right-color:rgba(255,0,168,0.35);animation:launchSpin 32s linear infinite}
+.launch-scan{position:absolute;left:0;right:0;top:0;height:140px;background:linear-gradient(transparent,rgba(0,255,255,0.07),transparent);animation:launchScan 9s linear infinite}
+@keyframes launchGrid{from{transform:translateY(0)}to{transform:translateY(46px)}}
+@keyframes launchPlanet{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-48%) scale(1.025)}}
+@keyframes launchSpin{to{transform:rotate(360deg)}}
+@keyframes launchScan{from{transform:translateY(-160px)}to{transform:translateY(100vh)}}
+@keyframes launchRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.launch-card{position:relative;z-index:1;width:min(440px,100%);text-align:center;animation:launchRise .42s ease both}
+.launch-kicker{font-family:'IBM Plex Mono',monospace;letter-spacing:0.32em;color:#00ffff;font-size:0.72rem;margin-bottom:6px;text-shadow:0 0 12px rgba(0,255,255,0.65)}
+.launch-card h2{font-family:'IBM Plex Mono',monospace;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:0.28em;color:#fff;text-shadow:0 0 10px #fff,0 0 24px #00ffff,0 0 48px rgba(0,255,255,0.45);margin-bottom:6px}
+.launch-sub{color:#9aa4b5;margin-bottom:22px;font-size:0.95rem}
+.launch-choice{display:flex;flex-direction:column;text-align:left;background:rgba(10,10,16,0.92);border:1px solid #3a2a55;border-radius:14px;padding:18px 18px 16px;color:#ddd;box-shadow:0 18px 50px rgba(0,0,0,0.35)}
+.team-name-heading{font-family:'IBM Plex Mono',monospace;font-size:0.95rem;font-weight:700;letter-spacing:0.14em;color:#fff;margin-bottom:8px}
+.rival-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.rival{border:1px solid color-mix(in srgb,var(--rival) 50%,transparent);background:color-mix(in srgb,var(--rival) 14%,#101018);border-radius:8px;padding:8px 6px 7px;text-align:center;transition:transform .15s ease,box-shadow .15s ease}
+.rival:hover{transform:translateY(-2px);box-shadow:0 0 16px color-mix(in srgb,var(--rival) 35%,transparent)}
+.rival b{display:block;color:var(--rival);font-family:'IBM Plex Mono',monospace;font-size:0.78rem;letter-spacing:0.08em}
+.rival span{display:block;margin-top:3px;font-family:'IBM Plex Mono',monospace;font-size:0.56rem;letter-spacing:0.12em;color:#b7c0ce}
+.launch-field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.launch-field label{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;letter-spacing:0.14em;color:#8b97a8}
+.launch-field input{padding:10px 12px;background:#14141e;border:1px solid #3a3a4a;border-radius:6px;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:0.95rem}
+.launch-field input:focus{outline:none;border-color:#00ffff;box-shadow:0 0 0 3px rgba(0,255,255,0.12)}
+.intro-pace{margin-bottom:12px}
+.intro-pace .pace-btn{padding:7px 6px;font-size:0.62rem}
+.choice-go{width:100%;padding:11px 12px;font-size:0.78rem;letter-spacing:0.12em}
+.choice-go:focus-visible,.change-mode-btn:focus-visible,.pace-btn:focus-visible,.launch-field input:focus-visible{outline:2px solid #00ffff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .launch-grid,.launch-planet,.launch-orbit,.launch-scan,.launch-card{animation:none}
+  .launch-choice,.rival{transition:none}
+}
+@media (max-width:1180px){
+  h1{font-size:2.6rem;letter-spacing:0.18em}
+  .main-layout,.body.mode-solo .main-layout,body.mode-solo .main-layout{grid-template-columns:200px minmax(0,1fr) 230px}
+  .cell{width:32px;height:32px;font-size:0.65rem}
+  .planet-grid,.planet-row{gap:14px}
+  .planet-backdrop{width:360px;height:360px}
+  .atmosphere{width:380px;height:380px}
+}
+@media (max-width:860px){
+  body{overflow:auto;height:auto}
+  .game-container{height:auto;min-height:100vh}
+  .main-layout,body.mode-solo .main-layout{grid-template-columns:1fr}
+  .cell,body.mode-solo .cell{width:22px;height:22px;font-size:0.55rem}
+  .planet-grid,.planet-row,body.mode-solo .planet-grid,body.mode-solo .planet-row{gap:6px}
+  .planet-backdrop,body.mode-solo .planet-backdrop{width:280px;height:280px}
+  .atmosphere,body.mode-solo .atmosphere{width:300px;height:300px}
+  .launch-card h2{letter-spacing:0.16em}
+  .mining-popup{min-width:0;width:calc(100vw - 20px);padding:16px}
+  .mining-popup-options{flex-direction:column}
+  .header-stats-stacked{gap:10px}
+  .stat-value,body.mode-solo .stat-value{font-size:1.15rem}
+  h1,body.mode-solo h1{font-size:2rem;letter-spacing:0.14em}
+}
+@media (max-height:820px){
+  body{overflow:auto;height:auto}
+  .game-container{height:auto;min-height:100vh}
+}
+/* Solo match: the 11×11 crust fills the leftover viewport. Side panels scroll on their own. */
+body.mode-solo{
+  height:100dvh;
+  max-height:100dvh;
+  overflow:hidden;
+}
+body.mode-solo .game-container{
+  height:100dvh;
+  max-height:100dvh;
+  min-height:0;
+  overflow:hidden;
+  padding:6px 8px 8px;
+}
+body.mode-solo header{margin-bottom:4px;flex:0 0 auto}
+body.mode-solo h1{font-size:clamp(1.35rem,3.2vh,2.15rem);letter-spacing:0.16em;line-height:1;margin-bottom:0}
+body.mode-solo .header-stats-stacked{margin-top:2px;gap:8px;flex-wrap:nowrap}
+body.mode-solo .header-stat-row{gap:0}
+body.mode-solo .stat-label{font-size:0.58rem;letter-spacing:0.08em}
+body.mode-solo .stat-value{font-size:clamp(0.95rem,2.3vh,1.35rem);line-height:1.1}
+body.mode-solo .header-current-cluster{margin-top:4px;min-width:0}
+body.mode-solo .current-cluster-bar-container{height:16px}
+body.mode-solo .current-cluster-penalty-display{font-size:1rem}
+body.mode-solo .current-cluster-legend{margin-top:0}
+body.mode-solo .main-layout{
+  flex:1 1 0;
+  min-height:0;
+  overflow:hidden;
+  align-items:stretch;
+  grid-template-rows:minmax(0,1fr);
+}
+body.mode-solo .teams-panel,
+body.mode-solo .info-panel{
+  min-height:0;
+  height:100%;
+  overflow:hidden;
+}
+body.mode-solo .teams-panel{overflow-y:auto}
+body.mode-solo .info-panel{display:flex;flex-direction:column}
+body.mode-solo #soloExtras{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+body.mode-solo .turn-banner{min-height:0;padding:6px 8px;margin-bottom:6px;flex:0 0 auto}
+body.mode-solo .rules-hint{margin:0 0 6px;flex:0 0 auto}
+body.mode-solo .intro-pace,body.mode-solo .pace-row{flex:0 0 auto}
+body.mode-solo .solo-log{flex:1 1 auto;min-height:36px;max-height:none;overflow-y:auto;margin-bottom:6px}
+body.mode-solo .leaderboard{flex:0 1 auto;min-height:0;max-height:34%;overflow-y:auto;margin-top:4px}
+body.mode-solo .leaderboard-entry{padding:6px 8px;font-size:0.85rem;margin-bottom:4px}
+body.mode-solo .cluster-visual{flex:0 1 auto;min-height:0;max-height:22%;overflow-y:auto}
+body.mode-solo .info-panel-bottom{flex:0 0 auto}
+body.mode-solo .planet-container{
+  container-type:size;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  padding:4px;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+}
+body.mode-solo .planet-wrapper{
+  width:min(100cqw,100cqh);
+  height:min(100cqw,100cqh);
+  max-width:100%;
+  max-height:100%;
+  padding:0;
+  aspect-ratio:1;
+}
+body.mode-solo .planet-backdrop,
+body.mode-solo .atmosphere{width:94%;height:94%}
+body.mode-solo .planet-grid{
+  display:grid;
+  grid-template-rows:repeat(11,minmax(0,1fr));
+  width:100%;
+  height:100%;
+  gap:clamp(2px,0.55vmin,7px);
+}
+body.mode-solo .planet-row{
+  display:grid;
+  grid-template-columns:repeat(11,minmax(0,1fr));
+  gap:clamp(2px,0.55vmin,7px);
+  min-height:0;
+  min-width:0;
+  height:100%;
+}
+body.mode-solo .cell{
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  font-size:clamp(8px,1.15vmin,12px);
+  border-width:1.5px;
+  border-radius:4px;
+  box-shadow:none;
+}
+@media (max-height:820px){
+  body.mode-solo{overflow:hidden;height:100dvh;max-height:100dvh}
+  body.mode-solo .game-container{height:100dvh;max-height:100dvh;min-height:0;overflow:hidden}
+}
+/* Shared instrument panel: same surfaces, type, and accents as the board and launch card. */
+.remaining-value{color:#e6d36a}
+.mined-value{color:#5dffb0}
+.lost-value{color:#8b97a8}
+.day-value,.destroyed-value,.current-cluster-penalty-display{text-shadow:none}
+.panel-title,.log-entry,.cluster-header,.cluster-legend,.current-cluster-legend,.btn,.panel-btn,.stats-title{font-family:'IBM Plex Mono',monospace}
+.teams-panel,.info-panel,.planet-container{
+  background:rgba(10,12,18,0.9);
+  border:1px solid rgba(150,176,204,0.16);
+  border-radius:12px;
+}
+.panel-title{letter-spacing:0.16em;font-size:0.62rem;color:#8b97a8;margin-bottom:8px}
+.team-card{background:rgba(16,18,26,0.92);border:1px solid color-mix(in srgb,var(--team,#3a4660) 42%,transparent);border-radius:8px;box-shadow:none}
+.team-card.active,.team-card.turn-now{border-color:var(--team,#00e7e7);box-shadow:none}
+.team-status{font-family:'IBM Plex Mono',monospace;letter-spacing:0.06em;border-radius:99px}
+.leaderboard-entry{background:rgba(16,18,26,0.92);border:1px solid rgba(150,176,204,0.12);border-radius:8px}
+.turn-banner,.pace-btn,.panel-btn,.launch-field input{
+  background:rgba(16,18,26,0.92);
+  border:1px solid rgba(150,176,204,0.2);
+}
+.pace-btn.active,.panel-btn.active{border-color:#67f6ff;color:#d9fbff;background:rgba(0,255,255,0.08)}
+.current-cluster-bar-container{border:1px solid rgba(150,176,204,0.28);border-radius:4px;background:rgba(255,255,255,0.06);box-shadow:none;backdrop-filter:none}
+.end-game-btn{background:transparent;border:1px solid rgba(255,107,107,0.75);border-radius:6px;color:#ff8d8d}
+.end-game-btn:hover{background:rgba(255,80,80,0.12)}
+.log-entry{border-left-width:2px;border-radius:0 4px 4px 0;background:transparent}
+.cell{border:1px solid rgba(255,255,255,0.72);background:rgba(232,236,242,0.78);box-shadow:none;color:#141820;backdrop-filter:none}
+.cell:hover:not(.closed){transform:scale(1.05);z-index:4}
+.cell.mined{background:rgba(8,10,16,0.9);border-width:1.5px;box-shadow:none}
+.cell.mined .anova-value,.cell .mined-val{text-shadow:none;font-weight:700;font-size:clamp(9px,1.25vmin,13px)}
+.cell.mined:hover{transform:scale(1.06);opacity:1}
+.cell.peeked{background:rgba(8,18,24,0.88);border-color:rgba(103,246,255,0.85);color:#e7fbff}
+.cell.peeked .anova-value{color:#d9fbff;text-shadow:none;font-weight:700}
+.cell.closed{opacity:1;filter:none;background:rgba(18,16,20,0.72);border:1px dashed rgba(255,255,255,0.28)}
+.cell.closed .anova-value{color:#c5c9d1!important;text-shadow:none!important;font-size:clamp(8px,1.1vmin,12px)!important;font-weight:600!important}
+.cell.cpu-aim{transform:scale(1.08);box-shadow:none;outline:1px solid var(--aim,#fff);outline-offset:1px}
+.cell.selected{transform:scale(1.06);box-shadow:none}
+.mining-overlay{background:rgba(5,6,10,0.72);backdrop-filter:blur(3px)}
+.mining-popup{background:rgba(10,12,18,0.97);border-width:1px;border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,0.55);padding:20px}
+.popup-anova-amount{letter-spacing:0.04em;font-size:2.4rem}
+.popup-mining-btn{background:rgba(16,18,26,0.96);border:1px solid rgba(255,255,255,0.16);border-radius:10px;box-shadow:none}
+.popup-mining-btn.fast{border-color:rgba(255,95,31,0.75)}
+.popup-mining-btn.medium{border-color:rgba(255,186,64,0.75)}
+.popup-mining-btn.slow{border-color:rgba(57,255,20,0.6)}
+.popup-mining-btn:hover{transform:translateY(-2px)}
+.winner-banner{background:rgba(10,12,18,0.97);border:1px solid rgba(93,255,176,0.45);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,0.55);padding:28px 32px}
+.winner-banner .winner-name,.stats-title,.winner-banner .btn{font-family:'IBM Plex Mono',monospace}
+.winner-banner .winner-name{font-size:1.45rem;letter-spacing:0.04em;margin-bottom:16px}
+.team-speed-chart{background:rgba(16,18,26,0.92);border:1px solid rgba(150,176,204,0.16);border-radius:10px}
+.zero-popup{background:rgba(5,6,10,0.78)}
+.zero-popup-inner{background:rgba(10,12,18,0.97);border:1px solid rgba(255,107,107,0.55);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,0.55);padding:28px 36px}
+.zero-title,.zero-lost-amount{text-shadow:none}
+.zero-confirm-btn{border-width:1px;border-radius:8px;font-family:'IBM Plex Mono',monospace}
+.penalty-notification{background:rgba(10,12,18,0.96);border-width:1px;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,0.45);backdrop-filter:none;min-width:280px;padding:16px 22px}
+body.mode-solo h1{text-shadow:0 0 14px rgba(0,255,255,0.4)}
+body.mode-solo .teams-panel,
+body.mode-solo .info-panel,
+body.mode-solo .planet-container{border-radius:12px}
 </style>
 </head>
 <body>
+<div class="launch-overlay" id="launchOverlay">
+  <div class="launch-sky" aria-hidden="true">
+    <div class="launch-grid"></div>
+    <div class="launch-planet"></div>
+    <div class="launch-orbit"></div>
+    <div class="launch-scan"></div>
+  </div>
+  <div class="launch-card">
+    <div class="launch-kicker">CRUST EXTRACTION</div>
+    <h2>ANOVA</h2>
+    <p class="launch-sub">Same planet. Same rules. Three rivals.</p>
+    <section class="launch-choice">
+      <div class="launch-field">
+        <label class="team-name-heading" for="soloNameInput">YOUR TEAM NAME</label>
+        <input type="text" id="soloNameInput" maxlength="12" value="" autocomplete="off" placeholder="Team name...">
+      </div>
+      <div class="pace-row intro-pace" id="introPace">
+        <span>CPU PACE</span>
+        <button type="button" class="pace-btn" data-pace="slow" onclick="setPace('slow')">SLOW</button>
+        <button type="button" class="pace-btn active" data-pace="normal" onclick="setPace('normal')">NORM</button>
+        <button type="button" class="pace-btn" data-pace="fast" onclick="setPace('fast')">FAST</button>
+        <button type="button" class="pace-btn" data-pace="instant" onclick="setPace('instant')">INSTANT</button>
+      </div>
+      <div class="rival-row">
+        <div class="rival" style="--rival:#FF5F1F"><b>BLAZE</b><span>SPRINTER</span></div>
+        <div class="rival" style="--rival:#B026FF"><b>VECTOR</b><span>CALCULATOR</span></div>
+        <div class="rival" style="--rival:#39FF14"><b>LUMEN</b><span>ARCHIVIST</span></div>
+      </div>
+      <button class="btn btn-primary choice-go" onclick="startSoloMatch()">LAUNCH MATCH</button>
+    </section>
+  </div>
+</div>
 <div class="game-container">
   <header>
+    <button type="button" id="changeModeBtn" class="change-mode-btn" hidden onclick="backToMenu()">SETUP</button>
     <h1>ANOVA</h1>
     <div class="header-stats-stacked">
       <div class="header-stat-row"><span class="stat-label">DAY</span><span class="stat-value day-value" id="dayValue">1</span></div>
-      <div class="header-stat-row"><span class="stat-label">TOTAL REMAINING</span><span class="stat-value" style="color:#ffff00;text-shadow:0 0 20px rgba(255,255,0,0.5)" id="remainingValue">0</span></div>
-      <div class="header-stat-row"><span class="stat-label">TOTAL MINED</span><span class="stat-value" style="color:#00ff88;text-shadow:0 0 20px rgba(0,255,136,0.5)" id="minedValue">0</span></div>
+      <div class="header-stat-row"><span class="stat-label">TOTAL REMAINING</span><span class="stat-value remaining-value" id="remainingValue">0</span></div>
+      <div class="header-stat-row"><span class="stat-label">TOTAL MINED</span><span class="stat-value mined-value" id="minedValue">0</span></div>
       <div class="header-stat-row"><span class="stat-label">TOTAL DESTROYED</span><span class="stat-value destroyed-value" id="destroyedValue">0</span></div>
-      <div class="header-stat-row"><span class="stat-label">TOTAL LOST</span><span class="stat-value" style="color:#888" id="lostValue">0</span></div>
+      <div class="header-stat-row"><span class="stat-label">TOTAL LOST</span><span class="stat-value lost-value" id="lostValue">0</span></div>
     </div>
     <div class="header-current-cluster">
       <div style="display:flex;align-items:center;gap:12px">
@@ -238,6 +523,19 @@ h1{font-family:'IBM Plex Mono',monospace;font-size:4.6rem;font-weight:700;letter
     </div>
 
     <div class="info-panel">
+      <div id="soloExtras" style="display:none">
+        <div class="turn-banner" id="turnBanner">Your move.</div>
+        <div class="rules-hint">FAST burns crust · MEDIUM splits it · CAREFUL banks it · a 0 seals its row and column. Peeks stay on the board for you.</div>
+        <div class="pace-row" id="paceRow">
+          <span>CPU PACE</span>
+          <button type="button" class="pace-btn" data-pace="slow" onclick="setPace('slow')">SLOW</button>
+          <button type="button" class="pace-btn active" data-pace="normal" onclick="setPace('normal')">NORM</button>
+          <button type="button" class="pace-btn" data-pace="fast" onclick="setPace('fast')">FAST</button>
+          <button type="button" class="pace-btn" data-pace="instant" onclick="setPace('instant')">INSTANT</button>
+        </div>
+        <div class="panel-title">Match Log</div>
+        <div class="solo-log" id="soloLog"></div>
+      </div>
       <div class="panel-title">Leaderboard</div>
       <div class="leaderboard" id="leaderboard"></div>
       <div class="panel-title" style="margin-top:10px">Exhausted Clusters</div>
@@ -252,6 +550,10 @@ h1{font-family:'IBM Plex Mono',monospace;font-size:4.6rem;font-weight:700;letter
           <button class="panel-btn" onclick="saveGame()">SAVE</button>
           <label class="panel-btn" style="cursor:pointer;display:flex;align-items:center;justify-content:center">LOAD<input type="file" id="loadGameInput" accept=".json" onchange="loadGame(event)" style="display:none"></label>
         </div>
+        <div class="panel-buttons">
+          <button class="panel-btn" id="passBtn" onclick="humanPass()">PASS DAY</button>
+          <button class="panel-btn" id="newMatchBtn" onclick="startSoloMatch()">NEW MATCH</button>
+        </div>
         <button class="btn end-game-btn" onclick="endGame()">END GAME</button>
       </div>
     </div>
@@ -264,7 +566,8 @@ h1{font-family:'IBM Plex Mono',monospace;font-size:4.6rem;font-weight:700;letter
   <h2>🏆 GAME OVER 🏆</h2>
   <div class="winner-name" id="winnerName"></div>
   <div id="finalScores"></div>
-  <button class="btn btn-primary" onclick="resetGame()">NEW GAME</button>
+  <button class="btn btn-primary" id="newGameBtn" onclick="resetGame()">NEW GAME</button>
+  <button class="btn btn-pass" id="backToMenuBtn" style="display:none;margin-top:12px" onclick="backToMenu()">SETUP</button>
 </div>
 
 <!-- Mining popup -->
@@ -326,6 +629,39 @@ let gameState = {
   teams:[], cells:{}, selectedTeam:null, selectedCell:null,
   currentDay:1, log:[], gameOver:false,
   clusterContributions:{}, totalLost:0
+};
+let gameMode = null;
+let humanName = 'Team 1';
+let soloPace = 'normal';
+let soloTimer = null;
+let soloCpuBusy = false;
+let matchEpoch = 0;
+const SOLO_PACE = {
+  slow:{think:1000, hold:1300, glitch:1},
+  normal:{think:480, hold:720, glitch:0.6},
+  fast:{think:180, hold:280, glitch:0.32},
+  instant:{think:16, hold:16, glitch:0}
+};
+const ANOVA_VALUES = [0,10,20,30,40,50,60,70,80,90,100];
+const CPU_PERSONAS = {
+  blaze:{
+    key:'blaze', name:'BLAZE', title:'The Sprinter', color:'#FF5F1F',
+    tempo:0.95, penaltyWeight:0.58, spite:0.4, ruin:0.04,
+    speedBias:{fast:1.3, medium:0.94, slow:0.58},
+    denial:1.38, caution:0.15, chaos:5.5, share:0.32
+  },
+  vector:{
+    key:'vector', name:'VECTOR', title:'The Calculator', color:'#B026FF',
+    tempo:0.7, penaltyWeight:1.14, spite:0.9, ruin:0.1,
+    speedBias:{fast:1.0, medium:1.1, slow:0.98},
+    denial:1.08, caution:0.4, chaos:1.15, share:0.25
+  },
+  lumen:{
+    key:'lumen', name:'LUMEN', title:'The Archivist', color:'#39FF14',
+    tempo:0.38, penaltyWeight:1.5, spite:0.28, ruin:0.82,
+    speedBias:{fast:0.72, medium:1.04, slow:1.34},
+    denial:0.7, caution:0.95, chaos:2.4, share:0.22
+  }
 };
 
 const gameConfig = {
@@ -399,12 +735,21 @@ function renderPlanet() {
       if(gameState.selectedCell===id)div.classList.add('selected');
       if(showingValues)div.classList.add('show-value');
       if(showingMined&&cell.mined)div.classList.add('show-mined-value');
+      if(cell.mined){
+        const dirs=findZeroDirections(cell);
+        if(dirs.length)div.dataset.zeroDirs=dirs.join('|');
+      }
+      const human=gameState.teams.find(t=>t.human);
+      const peeked=gameMode==='solo'&&human&&human.memory&&human.memory[id]!=null&&!cell.mined&&!cell.closed;
       if(cell.mined&&cell.minedBy){
         const t=gameState.teams.find(t=>t.id===cell.minedBy),tc=t?t.color:'#888';
-        div.style.borderColor=tc;div.style.boxShadow=`0 0 15px ${tc}`;
-        div.innerHTML=`<span class="anova-value" style="color:${tc};text-shadow:0 0 20px ${tc},0 0 10px ${tc};font-size:1rem;font-weight:900">${cell.anova}</span>`;
+        div.style.borderColor=tc;div.style.setProperty('--cell-accent',tc);
+        div.innerHTML=`<span class="anova-value mined-val" style="color:${tc}">${cell.anova}</span>`;
       } else if(cell.closed){
         div.innerHTML=`<span class="anova-value">${cell.anova}</span>`;
+      } else if(peeked){
+        div.classList.add('peeked');
+        div.innerHTML=`<span class="anova-value" style="display:block;color:#d9ffff">${human.memory[id]}</span>`;
       } else {
         div.innerHTML=`<span class="cell-id">${id}</span><span class="anova-value">${cell.anova}</span>`;
       }
@@ -419,14 +764,23 @@ function addPersistentArrows() {
   const container=document.getElementById('planetArrows');
   if(!container)return;
   const cr=container.getBoundingClientRect();
+  const sample=document.querySelector('#planetGrid .cell');
+  const size=sample?sample.offsetWidth:42;
+  let gap=32;
+  const rowEl=document.querySelector('#planetGrid .planet-row');
+  if(rowEl&&rowEl.children.length>1){
+    const a=rowEl.children[0].getBoundingClientRect(),b=rowEl.children[1].getBoundingClientRect();
+    gap=Math.max(0,Math.round(b.left-a.right));
+  }
+  const off=size/2+gap/2;
   Object.values(gameState.cells).forEach(cell=>{
     if(!cell.mined)return;
     const el=document.querySelector(`[data-cell-id="${cell.id}"]`);if(!el)return;
-    const dirs=findZeroDirections(cell);if(!dirs.length)return;
-    const rect=el.getBoundingClientRect(),cx=rect.left+rect.width/2-cr.left,cy=rect.top+rect.height/2-cr.top,off=42/2+32/2;
+    const dirs=(el.dataset.zeroDirs?el.dataset.zeroDirs.split('|'):findZeroDirections(cell));if(!dirs.length)return;
+    const rect=el.getBoundingClientRect(),cx=rect.left+rect.width/2-cr.left,cy=rect.top+rect.height/2-cr.top;
     dirs.forEach(dir=>{
       const a=document.createElement('div');a.textContent=dir;
-      a.style.cssText=`position:absolute;font-size:1.5rem;color:#ff4444;text-shadow:0 0 8px rgba(255,68,68,1);font-weight:bold;z-index:10;pointer-events:none;transform:translate(-50%,-50%);line-height:1`;
+      a.style.cssText=`position:absolute;font-size:0.72rem;color:#ff6a6a;text-shadow:none;font-weight:700;z-index:10;pointer-events:none;transform:translate(-50%,-50%);line-height:1;opacity:0.95`;
       const pos={'→':[cx+off,cy],'←':[cx-off,cy],'↓':[cx,cy+off],'↑':[cx,cy-off],'↘':[cx+off,cy+off],'↖':[cx-off,cy-off],'↙':[cx-off,cy+off],'↗':[cx+off,cy-off]}[dir];
       if(pos){a.style.left=pos[0]+'px';a.style.top=pos[1]+'px';container.appendChild(a);}
     });
@@ -449,12 +803,21 @@ function renderTeams() {
   const list=document.getElementById('teamList');list.innerHTML='';
   [...gameState.teams].sort((a,b)=>a.freeDay-b.freeDay).forEach(team=>{
     const div=document.createElement('div');
-    div.className='team-card'+(team.id===gameState.selectedTeam?' active':'')+(team.status==='mining'?' mining':'');
+    const onTurn=team.id===gameState.selectedTeam&&team.status==='ready';
+    const reading=gameMode==='solo'&&team.cpu&&onTurn&&soloCpuBusy&&!team.intent;
+    div.className='team-card'+(onTurn?' active':'')+(team.status==='mining'?' mining':'')+(gameMode==='solo'&&onTurn?' turn-now':'');
+    div.style.setProperty('--team', team.color);
     const dot=`<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${team.color};margin-right:4px;box-shadow:0 0 8px ${team.color}"></span>`;
-    const st=team.status==='mining'?`Mining Until Day ${team.freeDay}`:'Ready';
+    const st=team.intent?team.intent:reading?'Reading':team.status==='mining'?`Mining Until Day ${team.freeDay}`:'Ready';
+    const statusClass=(reading||team.intent)?'reading':team.status;
     const pen=team.penalties>0?`<div class="team-stats"><span style="color:#ff8800">-${team.penalties} penalty</span></div>`:'';
-    div.innerHTML=`<div class="team-name">${dot}${team.name} <span class="team-status ${team.status}">${st}</span></div><div class="team-stats"><span class="stat-extracted">▲ ${team.extracted}</span><span class="stat-destroyed">✕ ${team.destroyed}</span></div>${pen}`;
-    div.onclick=()=>{if(team.status==='ready'){gameState.selectedTeam=team.id;gameState.selectedCell=null;renderTeams();renderPlanet();updateActionPanel();}};
+    const persona=gameMode==='solo'&&(team.persona||team.human)?`<div class="team-persona" style="color:${team.color}">${team.human?'YOU':team.persona}</div>`:'';
+    const last=gameMode==='solo'&&team.lastAction?`<div class="team-last">${team.lastAction}</div>`:'';
+    div.innerHTML=`<div class="team-name">${dot}${team.name} <span class="team-status ${statusClass}">${st}</span></div>${persona}<div class="team-stats"><span class="stat-extracted">▲ ${team.extracted}</span><span class="stat-destroyed">✕ ${team.destroyed}</span></div>${pen}${last}`;
+    div.onclick=()=>{
+      if(gameMode==='solo')return;
+      if(team.status==='ready'){gameState.selectedTeam=team.id;gameState.selectedCell=null;renderTeams();renderPlanet();updateActionPanel();}
+    };
     list.appendChild(div);
   });
 }
@@ -543,11 +906,17 @@ function createTeam() {
 
 // ─── Cell selection ───────────────────────────────────────────────────────────
 function selectCell(id) {
+  if(gameState.gameOver||soloCpuBusy)return;
   const cell=gameState.cells[id];
   if(!cell||cell.mined||cell.closed||!gameState.selectedTeam)return;
   const team=gameState.teams.find(t=>t.id===gameState.selectedTeam);
   if(!team||team.status!=='ready')return;
+  if(gameMode==='solo'&&!team.human)return;
   gameState.selectedCell=id;cell.revealed=true;
+  if(gameMode==='solo'&&team.human){
+    if(!team.memory)team.memory={};
+    team.memory[cell.id]=cell.anova;
+  }
   renderPlanet();showMiningPopup(cell,team);
 }
 
@@ -570,7 +939,7 @@ function showMiningPopup(cell,team) {
     shield.appendChild(clone);
   }
   const popup=document.getElementById('miningPopup');
-  popup.style.display='block';popup.style.borderColor=team.color;popup.style.boxShadow=`0 0 40px ${team.color}33`;
+  popup.style.display='block';popup.style.borderColor=team.color;popup.style.boxShadow='0 18px 48px rgba(0,0,0,0.55)';
   document.getElementById('popupCellId').textContent=cell.id;
   const ad=document.getElementById('popupAnovaAmount');ad.textContent=`${cell.anova} ANOVA`;ad.style.color=team.color;ad.style.textShadow=`0 0 30px ${team.color}99`;
   document.getElementById('popupTeamName').textContent=team.name;document.getElementById('popupTeamName').style.color=team.color;
@@ -592,35 +961,82 @@ function showZeroPopup(cell,team) {
   document.getElementById('zeroPopup').style.display='flex';
 }
 
+function miningOutcome(v, speed) {
+  let destroyed=0, extracted=0, days=0;
+  if(speed==='fast'){days=Math.ceil(v/6);destroyed=Math.min(days*3,v);extracted=Math.min(v-destroyed,days*3);}
+  else if(speed==='medium'){days=Math.ceil(v/3);destroyed=Math.min(days,v);extracted=v-destroyed;}
+  else{days=v;destroyed=0;extracted=v;}
+  return {days, destroyed, extracted};
+}
+function speedLabel(speed){return speed==='slow'?'CAREFUL':String(speed||'').toUpperCase();}
+
+function applyMineState(team, cell, speed, reason) {
+  const v=cell.anova;
+  const o=miningOutcome(v, speed);
+  if(!team.speedChoices) team.speedChoices={fast:0,medium:0,slow:0};
+  team.speedChoices[speed]=(team.speedChoices[speed]||0)+1;
+  team.extracted+=o.extracted; team.destroyed+=o.destroyed; team.totalPotential+=v;
+  team.status='mining'; team.location=cell.id; team.freeDay=gameState.currentDay+o.days;
+  cell.mined=true; cell.minedBy=team.id;
+  team.scoreHistory.push({day:gameState.currentDay, score:team.extracted-team.penalties});
+  const speedTxt=speedLabel(speed);
+  team.lastAction=`D${gameState.currentDay} ${cell.id} ${speedTxt} +${o.extracted}/-${o.destroyed}`;
+  addLog(`${team.name} mined ${cell.id} (${speedTxt}): +${o.extracted}, -${o.destroyed}`, o.extracted>0?'extract':'destroy', {color:team.color, team:team.name, reason});
+  if(o.destroyed>0) checkClusterPenalties(team, o.destroyed);
+  else { updateTotals(); renderClusterVisual(); updateHeaderCluster(); }
+  checkRowClosures(cell);
+  gameState.selectedCell=null;
+  return o;
+}
+
+function beginZeroMine(team, cell) {
+  cell.mined=true; cell.minedBy=team.id;
+  team.freeDay=gameState.currentDay+1; team.status='mining'; team.location=cell.id;
+  team.scoreHistory.push({day:gameState.currentDay, score:team.extracted-team.penalties});
+}
+
+function finishZeroMine(team, cell, reason) {
+  const lost=checkRowClosures(cell)||0;
+  gameState.selectedCell=null;
+  team.lastAction=`D${gameState.currentDay} ${cell.id} LOST ${lost}`;
+  const why=reason||(lost>0?`${lost} ANOVA sealed away`:'That row and column were already bare');
+  addLog(`${team.name} triggered ANOVA LOST at ${cell.id} — row & column sealed`, 'destroy', {color:team.color, team:team.name, reason:why});
+  return lost;
+}
+
+function humanBeat(){
+  if(gameMode!=='solo') return {mine:2000, after:500, step:55, tail:1200};
+  if(soloPace==='instant') return {mine:16, after:8, step:0, tail:0};
+  if(soloPace==='fast') return {mine:260, after:70, step:16, tail:240};
+  if(soloPace==='slow') return {mine:1800, after:420, step:55, tail:1100};
+  return {mine:760, after:180, step:36, tail:640};
+}
 function confirmZeroMine() {
+  const epoch=matchEpoch;
   const team=gameState.teams.find(t=>t.id===gameState.selectedTeam);
   const cell=gameState.cells[gameState.selectedCell];
   if(!team||!cell){document.getElementById('zeroPopup').style.display='none';return;}
   document.getElementById('zeroPopup').style.display='none';
-
   const affected=Object.values(gameState.cells)
     .filter(c=>!c.mined&&!c.closed&&c.id!==cell.id&&(c.row===cell.row||c.letter===cell.letter))
     .map(c=>c.id);
-
-  cell.mined=true;cell.minedBy=team.id;
-  team.freeDay=gameState.currentDay+1;team.status='mining';team.location=cell.id;
-  team.scoreHistory.push({day:gameState.currentDay,score:team.extracted-team.penalties});
+  beginZeroMine(team, cell);
   renderPlanet();
-
-  // Staggered glitch vanish — slightly slower spacing
-  affected.forEach((id,i)=>{
-    setTimeout(()=>{
-      const el=document.querySelector(`[data-cell-id="${id}"]`);
-      if(el){el.classList.add('glitch-vanish');}
-    }, i*55);
-  });
-
+  const beat=humanBeat();
+  if(beat.step>0){
+    affected.forEach((id,i)=>{
+      setTimeout(()=>{
+        if(epoch!==matchEpoch) return;
+        const el=document.querySelector(`[data-cell-id="${id}"]`);
+        if(el) el.classList.add('glitch-vanish');
+      }, i*beat.step);
+    });
+  }
   setTimeout(()=>{
-    checkRowClosures(cell);
-    gameState.selectedCell=null;
-    addLog(`${team.name} triggered ANOVA LOST at ${cell.id} — row & column sealed`,'destroy');
+    if(epoch!==matchEpoch) return;
+    finishZeroMine(team, cell);
     advanceToNextTeam();
-  }, affected.length*55+1200);
+  }, beat.step>0?affected.length*beat.step+beat.tail:beat.tail);
 }
 
 function closeMiningPopup() {
@@ -637,18 +1053,17 @@ function selectMiningSpeed(speed) {
   showMiningAnimation(speed);
 }
 
+let miningSparkTimer=null;
 function showMiningAnimation(speed) {
+  const epoch=matchEpoch;
   const team=gameState.teams.find(t=>t.id===gameState.selectedTeam);
   const cell=gameState.cells[gameState.selectedCell];
   if(!team||!cell)return;
-  const v=cell.anova;let destroyed=0,extracted=0,days=0;
-  if(speed==='fast'){days=Math.ceil(v/6);destroyed=Math.min(days*3,v);extracted=Math.min(v-destroyed,days*3);}
-  else if(speed==='medium'){days=Math.ceil(v/3);destroyed=Math.min(days,v);extracted=v-destroyed;}
-  else{days=v;extracted=v;}
-  team.speedChoices[speed]++;
+  const o=miningOutcome(cell.anova, speed);
   const anim=document.getElementById('miningAnimation');anim.style.display='flex';
   const sparks=document.getElementById('miningSparks');sparks.innerHTML='';
-  const iv=setInterval(()=>{
+  if(miningSparkTimer) clearInterval(miningSparkTimer);
+  miningSparkTimer=setInterval(()=>{
     for(let i=0;i<5;i++){
       const s=document.createElement('div');s.className='spark';
       const angle=Math.random()*Math.PI*2,dist=50+Math.random()*100;
@@ -657,36 +1072,50 @@ function showMiningAnimation(speed) {
       sparks.appendChild(s);setTimeout(()=>s.remove(),600);
     }
   },100);
-  const speedTxt=speed==='slow'?'CAREFUL':speed.toUpperCase();
-  document.getElementById('miningResult').innerHTML=`<div class="result-extracted">+${extracted} EXTRACTED</div><div class="result-destroyed">-${destroyed} DESTROYED</div><div style="margin-top:16px;color:#888;font-size:0.9rem">${days} days • ${speedTxt} speed</div>`;
+  const speedTxt=speedLabel(speed);
+  document.getElementById('miningResult').innerHTML=`<div class="result-extracted">+${o.extracted} EXTRACTED</div><div class="result-destroyed">-${o.destroyed} DESTROYED</div><div style="margin-top:16px;color:#888;font-size:0.9rem">${o.days} days • ${speedTxt} speed</div>`;
+  const beat=humanBeat();
   setTimeout(()=>{
-    clearInterval(iv);
-    team.extracted+=extracted;team.destroyed+=destroyed;team.totalPotential+=v;
-    team.status='mining';team.location=cell.id;team.freeDay=gameState.currentDay+days;
-    cell.mined=true;cell.minedBy=team.id;
-    team.scoreHistory.push({day:gameState.currentDay,score:team.extracted-team.penalties});
-    addLog(`${team.name} mined ${cell.id} (${speedTxt}): +${extracted}, -${destroyed}`,extracted>0?'extract':'destroy');
-    if(destroyed>0)checkClusterPenalties(team,destroyed);
-    else{updateTotals();renderClusterVisual();updateHeaderCluster();}
-    checkRowClosures(cell);gameState.selectedCell=null;
-    setTimeout(()=>{anim.style.display='none';advanceToNextTeam();},500);
-  },2000);
+    clearInterval(miningSparkTimer);
+    if(epoch!==matchEpoch){anim.style.display='none';return;}
+    applyMineState(team, cell, speed);
+    setTimeout(()=>{
+      if(epoch!==matchEpoch) return;
+      anim.style.display='none';
+      advanceToNextTeam();
+    }, beat.after);
+  }, beat.mine);
 }
 
 // ─── Game logic ───────────────────────────────────────────────────────────────
+function applyPassState(team, reason) {
+  team.freeDay=gameState.currentDay+1;
+  team.status='mining';
+  team.location=null;
+  team.scoreHistory.push({day:gameState.currentDay, score:team.extracted-team.penalties});
+  team.lastAction=`D${gameState.currentDay} PASS`;
+  addLog(`${team.name} passed`, 'move', {color:team.color, team:team.name, reason:reason||'Held position'});
+  gameState.selectedCell=null;
+}
 function passTurn() {
   const team=gameState.teams.find(t=>t.id===gameState.selectedTeam);if(!team)return;
-  team.freeDay=gameState.currentDay+1;
-  team.scoreHistory.push({day:gameState.currentDay,score:team.extracted-team.penalties});
-  addLog(`${team.name} passed`,'move');gameState.selectedCell=null;advanceToNextTeam();
+  applyPassState(team);advanceToNextTeam();
 }
 
 function checkRowClosures(cell) {
-  if(cell.anova!==0)return;
+  if(!cell||cell.anova!==0)return 0;
   let lost=0;
   Object.values(gameState.cells).forEach(c=>{if(!c.mined&&!c.closed&&(c.row===cell.row||c.letter===cell.letter)){c.closed=true;lost+=c.anova;}});
   gameState.totalLost+=lost;
-  document.getElementById('lostValue').textContent=gameState.totalLost.toLocaleString();
+  const lostEl=document.getElementById('lostValue');
+  if(lostEl) lostEl.textContent=gameState.totalLost.toLocaleString();
+  return lost;
+}
+
+function clusterPenaltyAmount(ti) {
+  return gameConfig.penaltyType==='add'
+    ? gameConfig.basePenalty+ti*gameConfig.penaltyAdd
+    : Math.round(gameConfig.basePenalty*Math.pow(gameConfig.penaltyMultiply, ti));
 }
 
 function checkClusterPenalties(team,destroyed) {
@@ -701,9 +1130,9 @@ function checkClusterPenalties(team,destroyed) {
       let maxTeam=null,maxC=0;
       Object.entries(gameState.clusterContributions[ti]).forEach(([id,c])=>{if(c>maxC){maxC=c;maxTeam=gameState.teams.find(t=>t.id===parseInt(id));}});
       if(maxTeam){
-        const pen=gameConfig.penaltyType==='add'?gameConfig.basePenalty+ti*gameConfig.penaltyAdd:Math.round(gameConfig.basePenalty*Math.pow(gameConfig.penaltyMultiply,ti));
+        const pen=clusterPenaltyAmount(ti);
         maxTeam.penalties+=pen;maxTeam.scoreHistory.push({day:gameState.currentDay,score:maxTeam.extracted-maxTeam.penalties});
-        addLog(`⚠️ CLUSTER PENALTY: ${maxTeam.name} -${pen} (cluster ${ti*100+1}-${te})`,'destroy');
+        addLog(`⚠️ CLUSTER PENALTY: ${maxTeam.name} -${pen} (cluster ${ti*100+1}-${te})`,'destroy',{color:'#ff8800', team:maxTeam.name, reason:`Highest contributor to ${ti*100+1}–${te}`});
         showPenaltyNotification(maxTeam.name,pen,ti*100+1,te);
       }
     }
@@ -718,7 +1147,8 @@ function showPenaltyNotification(teamName,penalty,rs,re) {
   document.getElementById('penaltyAmount').textContent=`-${penalty} ANOVA`;
   document.getElementById('penaltyReason').textContent=`Highest contributor to cluster ${rs}-${re}`;
   n.style.display='block';n.classList.remove('hiding');
-  setTimeout(()=>{n.classList.add('hiding');setTimeout(()=>n.style.display='none',500);},4000);
+  const dwell=gameMode==='solo'?(soloPace==='slow'?2600:soloPace==='instant'?650:1500):4000;
+  setTimeout(()=>{n.classList.add('hiding');setTimeout(()=>n.style.display='none',500);},dwell);
 }
 
 function advanceToNextTeam() {
@@ -730,10 +1160,27 @@ function advanceToNextTeam() {
   document.getElementById('dayValue').textContent=gameState.currentDay;
   renderTeams();renderPlanet();renderLeaderboard();renderClusterVisual();updateTotals();updateHeaderCluster();updateActionPanel();
   if(gameConfig.dayLimit>0&&gameState.currentDay>=gameConfig.dayLimit){endGame();return;}
-  if(!Object.values(gameState.cells).some(c=>!c.mined&&!c.closed))endGame();
+  if(!Object.values(gameState.cells).some(c=>!c.mined&&!c.closed)){endGame();return;}
+  scheduleSoloTurn();
 }
 
-function addLog(msg,type){gameState.log.unshift({message:msg,type,day:gameState.currentDay});renderLog();}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function addLog(msg,type,meta){
+  const entry={message:msg,type,day:gameState.currentDay};
+  if(meta){if(meta.color)entry.color=meta.color;if(meta.team)entry.team=meta.team;if(meta.reason)entry.reason=meta.reason;}
+  gameState.log.unshift(entry);
+  renderLog();
+  renderSoloLog();
+}
+function renderSoloLog(){
+  const el=document.getElementById('soloLog');
+  if(!el||gameMode!=='solo')return;
+  el.innerHTML=gameState.log.slice(0,24).map(e=>{
+    const reason=e.reason?`<div class="solo-reason">${escapeHtml(e.reason)}</div>`:'';
+    const border=e.color?`border-left-color:${e.color}`:'';
+    return `<div class="log-entry ${e.type||''}" style="${border}"><span class="solo-day">D${e.day}</span> ${escapeHtml(e.message)}${reason}</div>`;
+  }).join('');
+}
 
 function toggleValues() {
   showingValues=!showingValues;
@@ -747,8 +1194,17 @@ function toggleMined() {
 // ─── End game ─────────────────────────────────────────────────────────────────
 function endGame() {
   if(gameState.gameOver)return;
+  clearSoloTimer();
+  soloCpuBusy=false;
+  document.body.classList.remove('your-turn');
+  const penNote=document.getElementById('penaltyNotification');
+  if(penNote) penNote.style.display='none';
   gameState.gameOver=true;
   const sorted=[...gameState.teams].sort((a,b)=>(b.extracted-b.penalties)-(a.extracted-a.penalties));
+  const ng=document.getElementById('newGameBtn');
+  const menu=document.getElementById('backToMenuBtn');
+  if(ng) ng.textContent=gameMode==='solo'?'NEW MATCH':'NEW GAME';
+  if(menu) menu.style.display=gameMode==='solo'?'inline-block':'none';
   document.getElementById('overlay').style.display='block';document.getElementById('winnerBanner').style.display='block';
   if(!sorted.length){document.getElementById('winnerName').textContent='No teams!';return;}
   const winner=sorted[0];
@@ -771,6 +1227,11 @@ function endGame() {
 }
 
 function resetGame() {
+  if(gameMode==='solo'){startSoloMatch(humanName);return;}
+  matchEpoch++;
+  clearSoloTimer();
+  soloCpuBusy=false;
+  closeTransientUi();
   document.getElementById('overlay').style.display='none';document.getElementById('winnerBanner').style.display='none';
   gameState={teams:[],cells:{},selectedTeam:null,selectedCell:null,currentDay:1,log:[],gameOver:false,clusterContributions:{},totalLost:0};
   generatePlanetColors();generateSudokuGrid();initializeCells();
@@ -786,7 +1247,7 @@ function resetGame() {
 
 // ─── Save / Load ──────────────────────────────────────────────────────────────
 function saveGame() {
-  const blob=new Blob([JSON.stringify({version:3,timestamp:new Date().toISOString(),gameState,showingValues,showingMined},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({version:4,timestamp:new Date().toISOString(),gameState,showingValues,showingMined,gameMode,humanName,soloPace},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=`anova-save-${new Date().toISOString().slice(0,10)}.json`;
   document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
@@ -799,18 +1260,541 @@ function loadGame(event) {
   reader.onload=e=>{
     try{
       const save=JSON.parse(e.target.result);if(!save.gameState){alert('Invalid save file');return;}
+      clearSoloTimer();soloCpuBusy=false;matchEpoch++;
       gameState=save.gameState;showingValues=save.showingValues||false;showingMined=save.showingMined||false;
-      // migrate old saves: trancheContributions → clusterContributions
+      gameMode=save.gameMode||(gameState.teams.some(t=>t.cpu)?'solo':'classroom');
+      if(save.humanName) humanName=save.humanName;
+      if(save.soloPace&&SOLO_PACE[save.soloPace]) setPace(save.soloPace);
       if(!gameState.clusterContributions&&gameState.trancheContributions) gameState.clusterContributions=gameState.trancheContributions;
       if(!gameState.clusterContributions) gameState.clusterContributions={};
+      gameState.teams.forEach(t=>{if(!t.memory)t.memory={};if(!t.speedChoices)t.speedChoices={fast:0,medium:0,slow:0};});
+      if(gameMode==='solo') showingValues=false;
+      document.body.classList.toggle('mode-solo', gameMode==='solo');
+      document.getElementById('launchOverlay').style.display='none';
+      setChangeModeVisible(true);
+      document.getElementById('soloExtras').style.display=gameMode==='solo'?'block':'none';
       document.getElementById('toggleValuesBtn').textContent=showingValues?'HIDE VALUES':'SHOW VALUES';document.getElementById('toggleValuesBtn').classList.toggle('active',showingValues);
       document.getElementById('toggleMinedBtn').textContent=showingMined?'HIDE MINED':'SHOW MINED';document.getElementById('toggleMinedBtn').classList.toggle('active',showingMined);
       document.getElementById('dayValue').textContent=gameState.currentDay;
+      closeTransientUi();
       renderPlanet();renderTeams();renderLeaderboard();renderLog();renderClusterVisual();updateTotals();updateHeaderCluster();updateActionPanel();
       addLog('Game loaded','move');
+      if(gameMode==='solo'&&gameState.gameOver){gameState.gameOver=false;endGame();}
+      else if(gameMode==='solo') scheduleSoloTurn();
     }catch(err){alert('Error: '+err.message);}
   };
   reader.readAsText(file);event.target.value='';
+}
+
+// ─── Solo vs 3 CPUs ───────────────────────────────────────────────────────────
+function clearSoloTimer(){if(soloTimer){clearTimeout(soloTimer);soloTimer=null;}}
+function closeTransientUi(){
+  ['miningOverlay','miningPopup','miningHeaderShield','miningAnimation','zeroPopup'].forEach(id=>{
+    const el=document.getElementById(id);if(el) el.style.display='none';
+  });
+}
+function setChangeModeVisible(on){
+  const b=document.getElementById('changeModeBtn');
+  if(b) b.hidden=!on;
+}
+function chooseClassroom(){
+  gameMode='classroom';
+  document.body.classList.remove('mode-solo','your-turn');
+  document.getElementById('launchOverlay').style.display='none';
+  document.getElementById('soloExtras').style.display='none';
+  setChangeModeVisible(true);
+  const input=document.getElementById('teamNameInput');
+  if(input) input.focus();
+}
+function cleanCallsign(raw){
+  let name=String(raw||'').trim().slice(0,12);
+  if(!name) name='Team 1';
+  const upper=name.toUpperCase();
+  if(upper==='BLAZE'||upper==='VECTOR'||upper==='LUMEN') name=name.slice(0,10)+'2';
+  return name;
+}
+function setPace(p){
+  if(!SOLO_PACE[p]) return;
+  soloPace=p;
+  document.querySelectorAll('.pace-btn').forEach(b=>b.classList.toggle('active', b.dataset.pace===p));
+}
+function backToMenu(){
+  gameMode=null;
+  document.body.classList.remove('mode-solo','your-turn');
+  clearSoloTimer();
+  soloCpuBusy=false;
+  resetGame();
+  document.getElementById('launchOverlay').style.display='flex';
+  document.getElementById('soloExtras').style.display='none';
+  setChangeModeVisible(false);
+  const menu=document.getElementById('backToMenuBtn');
+  if(menu) menu.style.display='none';
+}
+function freshTeam(spec, id){
+  return {
+    id, name:spec.name, color:spec.color,
+    extracted:0, destroyed:0, penalties:0,
+    freeDay:1, status:'ready', location:null,
+    speedChoices:{fast:0,medium:0,slow:0},
+    scoreHistory:[], totalPotential:0,
+    human:!!spec.human, cpu:spec.cpu||null, persona:spec.persona,
+    memory:{}, lastAction:''
+  };
+}
+function startSoloMatch(nameOverride){
+  clearSoloTimer();
+  soloCpuBusy=false;
+  matchEpoch++;
+  closeTransientUi();
+  const input=document.getElementById('soloNameInput');
+  const typed=(typeof nameOverride==='string'&&nameOverride)?nameOverride:(input?input.value:humanName);
+  humanName=cleanCallsign(typed);
+  if(input) input.value=humanName;
+  gameMode='solo';
+  showingValues=false; showingMined=false;
+  document.body.classList.add('mode-solo','your-turn');
+  document.getElementById('launchOverlay').style.display='none';
+  document.getElementById('soloExtras').style.display='block';
+  setChangeModeVisible(true);
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('winnerBanner').style.display='none';
+  const menu=document.getElementById('backToMenuBtn');
+  if(menu) menu.style.display='none';
+  const ng=document.getElementById('newGameBtn');
+  if(ng) ng.textContent='NEW MATCH';
+  document.getElementById('toggleValuesBtn').textContent='SHOW VALUES';
+  document.getElementById('toggleValuesBtn').classList.remove('active');
+  document.getElementById('toggleMinedBtn').textContent='SHOW MINED';
+  document.getElementById('toggleMinedBtn').classList.remove('active');
+  gameState={teams:[],cells:{},selectedTeam:null,selectedCell:null,currentDay:1,log:[],gameOver:false,clusterContributions:{},totalLost:0};
+  generatePlanetColors();generateSudokuGrid();initializeCells();
+  const specs=[
+    {human:true, name:humanName, color:'#00FFFF', persona:'PILOT'},
+    {cpu:'blaze', name:'BLAZE', color:'#FF5F1F', persona:'SPRINTER'},
+    {cpu:'vector', name:'VECTOR', color:'#B026FF', persona:'CALCULATOR'},
+    {cpu:'lumen', name:'LUMEN', color:'#39FF14', persona:'ARCHIVIST'}
+  ];
+  specs.forEach((s,i)=>gameState.teams.push(freshTeam(s, i+1)));
+  gameState.selectedTeam=gameState.teams[0].id;
+  document.getElementById('dayValue').textContent='1';
+  document.getElementById('remainingValue').textContent=Object.values(gameState.cells).reduce((s,c)=>s+c.anova,0).toLocaleString();
+  ['destroyedValue','minedValue','lostValue'].forEach(id=>document.getElementById(id).textContent='0');
+  renderPlanet();renderTeams();renderLeaderboard();renderClusterVisual();updateHeaderCluster();updateTotals();
+  addLog(`${humanName} vs BLAZE, VECTOR, and LUMEN`,'move',{color:'#00FFFF', team:humanName, reason:'Four seats. One crust.'});
+  updateTurnBanner(gameState.teams[0], false);
+  const passBtn=document.getElementById('passBtn');
+  if(passBtn) passBtn.disabled=false;
+}
+function humanPass(){
+  if(gameMode!=='solo'||gameState.gameOver||soloCpuBusy) return;
+  const team=gameState.teams.find(t=>t.id===gameState.selectedTeam);
+  if(!team||!team.human||team.status!=='ready') return;
+  closeTransientUi();
+  applyPassState(team, 'Held the day');
+  advanceToNextTeam();
+}
+function updateTurnBanner(team, thinking){
+  const el=document.getElementById('turnBanner');
+  if(!el) return;
+  const yours=!!(team&&team.human&&team.status==='ready'&&!gameState.gameOver);
+  document.body.classList.toggle('your-turn', !!(yours&&gameMode==='solo'));
+  const passBtn=document.getElementById('passBtn');
+  if(passBtn) passBtn.disabled=!yours||soloCpuBusy;
+  if(gameState.gameOver) return;
+  if(!team){el.textContent='Waiting for a crew.';return;}
+  if(thinking&&team.cpu){
+    const title=CPU_PERSONAS[team.cpu]?CPU_PERSONAS[team.cpu].title:'CPU';
+    el.innerHTML=`<span style="color:${team.color}">${escapeHtml(team.name)}</span> is reading the crust…<div class="solo-reason">${escapeHtml(title)}</div>`;
+    return;
+  }
+  if(team.human&&team.status==='ready'){
+    el.innerHTML=`<span style="color:${team.color}">YOUR TURN</span> · ${escapeHtml(team.name)} · day ${gameState.currentDay}`;
+    return;
+  }
+  if(team.status==='mining'){
+    el.innerHTML=`<span style="color:${team.color}">${escapeHtml(team.name)}</span> is down until day ${team.freeDay}`;
+    return;
+  }
+  el.innerHTML=`<span style="color:${team.color}">${escapeHtml(team.name)}</span> · day ${gameState.currentDay}`;
+}
+
+function scheduleSoloTurn(){
+  if(gameMode!=='solo') return;
+  clearSoloTimer();
+  if(gameState.gameOver){soloCpuBusy=false;return;}
+  const team=gameState.teams.find(t=>t.id===gameState.selectedTeam);
+  const cpuReady=!!(team&&team.cpu&&team.status==='ready');
+  soloCpuBusy=cpuReady;
+  updateTurnBanner(team, cpuReady);
+  renderTeams();
+  if(!cpuReady) return;
+  const epoch=matchEpoch;
+  soloTimer=setTimeout(()=>{
+    soloTimer=null;
+    if(epoch!==matchEpoch||gameState.gameOver||gameMode!=='solo'){soloCpuBusy=false;return;}
+    if(gameState.selectedTeam!==team.id||team.status!=='ready'){soloCpuBusy=false;scheduleSoloTurn();return;}
+    const decision=decideCpuMove(team);
+    showCpuIntent(team, decision);
+    soloTimer=setTimeout(()=>{
+      soloTimer=null;
+      if(epoch!==matchEpoch||gameState.gameOver||gameMode!=='solo'){soloCpuBusy=false;return;}
+      executeCpuDecision(team, decision, epoch);
+    }, SOLO_PACE[soloPace].hold);
+  }, SOLO_PACE[soloPace].think);
+}
+
+function showCpuIntent(team, decision){
+  const el=document.getElementById('turnBanner');
+  const cell=decision.cellId?gameState.cells[decision.cellId]:null;
+  let headline;
+  if(decision.type==='pass'||!cell) headline=`${team.name} passes`;
+  else if(decision.type==='zero') headline=`${team.name} opens ${cell.id} · ANOVA LOST`;
+  else headline=`${team.name} → ${cell.id} · ${speedLabel(decision.speed)}`;
+  if(el) el.innerHTML=`<span style="color:${team.color}">${escapeHtml(headline)}</span>${decision.reason?`<div class="solo-reason">${escapeHtml(decision.reason)}</div>`:''}`;
+  team.intent=decision.type==='pass'||!cell?'PASS':decision.type==='zero'?`${cell.id} LOST`:`${cell.id} ${speedLabel(decision.speed)}`;
+  renderTeams();
+  document.querySelectorAll('.cell.cpu-aim').forEach(n=>n.classList.remove('cpu-aim'));
+  if(cell){
+    const node=document.querySelector(`[data-cell-id="${cell.id}"]`);
+    if(node){node.classList.add('cpu-aim');node.style.setProperty('--aim', team.color);}
+  }
+}
+
+function executeCpuDecision(team, decision, epoch){
+  team.intent='';
+  const done=()=>{soloCpuBusy=false;advanceToNextTeam();};
+  if(decision.type==='pass'||!decision.cellId){applyPassState(team, decision.reason);done();return;}
+  const cell=gameState.cells[decision.cellId];
+  if(!cell||cell.mined||cell.closed){applyPassState(team, 'Target vanished');done();return;}
+  if(decision.type==='zero'){
+    if(cell.anova!==0){applyMineState(team, cell, decision.speed||'medium', decision.reason);done();return;}
+    const affected=Object.values(gameState.cells)
+      .filter(c=>!c.mined&&!c.closed&&c.id!==cell.id&&(c.row===cell.row||c.letter===cell.letter))
+      .map(c=>c.id);
+    beginZeroMine(team, cell);
+    renderPlanet();
+    const g=SOLO_PACE[soloPace].glitch;
+    if(g<=0){finishZeroMine(team, cell, decision.reason);done();return;}
+    const step=Math.max(16, Math.round(36*g));
+    affected.forEach((id,i)=>{
+      setTimeout(()=>{
+        if(epoch!==matchEpoch) return;
+        const el=document.querySelector(`[data-cell-id="${id}"]`);
+        if(el) el.classList.add('glitch-vanish');
+      }, i*step);
+    });
+    const wait=Math.min(affected.length*step+Math.round(480*g), 1000);
+    soloTimer=setTimeout(()=>{
+      soloTimer=null;
+      if(epoch!==matchEpoch||gameState.gameOver){soloCpuBusy=false;return;}
+      finishZeroMine(team, cell, decision.reason);
+      done();
+    }, wait);
+    return;
+  }
+  applyMineState(team, cell, decision.speed, decision.reason);
+  done();
+}
+
+// CPUs may use mined/closed values, on-screen zero arrows, and cells they personally opened.
+// They never read a hidden value until that peek, and they do not share notes.
+function publicValue(cell){
+  if(!cell||(!cell.mined&&!cell.closed)) return null;
+  return cell.anova;
+}
+function peekCell(team, cell){
+  if(!team.memory) team.memory={};
+  if(team.memory[cell.id]==null) team.memory[cell.id]=cell.anova;
+  return team.memory[cell.id];
+}
+function netScore(t){return t.extracted-(t.penalties||0);}
+function remainingOpenCells(){return Object.values(gameState.cells).filter(c=>!c.mined&&!c.closed).length;}
+function rivalTempo(team){
+  const rivals=gameState.teams.filter(t=>t.id!==team.id);
+  if(!rivals.length) return 1.5;
+  // One early strike is not a sustained rate. Blend toward ~1.55 and cap it
+  // so day-1 scores cannot convince everyone to pass.
+  const days=Math.max(1, gameState.currentDay);
+  const weight=Math.min(days, 8);
+  let sum=0;
+  rivals.forEach(r=>{
+    const rate=Math.max(0, netScore(r))/days;
+    const blended=(rate*weight + 1.55*10)/(weight+10);
+    sum+=Math.min(3.4, blended);
+  });
+  return sum/rivals.length;
+}
+function domainSpread(vals){
+  if(!vals||vals.length<2) return 0;
+  const mean=vals.reduce((s,v)=>s+v,0)/vals.length;
+  return Math.sqrt(vals.reduce((s,v)=>s+(v-mean)*(v-mean),0)/vals.length);
+}
+function visibleArrowFacts(){
+  const facts=[];
+  document.querySelectorAll('#planetGrid .cell[data-zero-dirs]').forEach(el=>{
+    const id=el.getAttribute('data-cell-id');
+    const cell=gameState.cells[id];
+    if(!cell) return;
+    const dirs=(el.getAttribute('data-zero-dirs')||'').split('|').filter(Boolean);
+    if(dirs.length) facts.push({cell, dirs});
+  });
+  return facts;
+}
+function buildDomains(memory){
+  const cells=Object.values(gameState.cells);
+  const domain={};
+  cells.forEach(c=>{
+    const known=publicValue(c);
+    if(known!==null) domain[c.id]=[known];
+    else if(memory&&memory[c.id]!=null) domain[c.id]=[memory[c.id]];
+    else domain[c.id]=ANOVA_VALUES.slice();
+  });
+  const eliminate=()=>{
+    let changed=false;
+    const groups={};
+    const add=(key,c)=>{(groups[key]=groups[key]||[]).push(c);};
+    cells.forEach(c=>{add('r'+c.row,c);add('c'+c.letter,c);});
+    Object.values(groups).forEach(group=>{
+      const used=new Set();
+      group.forEach(c=>{if(domain[c.id].length===1) used.add(domain[c.id][0]);});
+      group.forEach(c=>{
+        if(domain[c.id].length===1) return;
+        const next=domain[c.id].filter(v=>!used.has(v));
+        if(next.length&&next.length<domain[c.id].length){domain[c.id]=next;changed=true;}
+      });
+      ANOVA_VALUES.forEach(v=>{
+        const owners=group.filter(c=>domain[c.id].includes(v));
+        if(owners.length===1&&domain[owners[0].id].length!==1){domain[owners[0].id]=[v];changed=true;}
+      });
+    });
+    return changed;
+  };
+  for(let i=0;i<24&&eliminate();i++){}
+  visibleArrowFacts().forEach(({cell, dirs})=>{
+    const cc=cell.letter.charCodeAt(0)-65;
+    dirs.forEach(dir=>{
+      let candidates=[];
+      if(dir==='→'||dir==='←') candidates=cells.filter(c=>!c.mined&&!c.closed&&c.row===cell.row&&(dir==='→'?(c.letter.charCodeAt(0)-65)>cc:(c.letter.charCodeAt(0)-65)<cc));
+      else if(dir==='↓'||dir==='↑') candidates=cells.filter(c=>!c.mined&&!c.closed&&c.letter===cell.letter&&(dir==='↓'?c.row>cell.row:c.row<cell.row));
+      else if(dir==='↘'||dir==='↖') candidates=cells.filter(c=>!c.mined&&!c.closed&&c.row===(c.letter.charCodeAt(0)-65)&&(dir==='↘'?c.row>cell.row:c.row<cell.row));
+      else if(dir==='↙'||dir==='↗') candidates=cells.filter(c=>!c.mined&&!c.closed&&(c.row+(c.letter.charCodeAt(0)-65)===10)&&(dir==='↙'?c.row>cell.row:c.row<cell.row));
+      const possible=candidates.filter(c=>domain[c.id]&&domain[c.id].includes(0));
+      if(possible.length===1) domain[possible[0].id]=[0];
+    });
+  });
+  for(let i=0;i<24&&eliminate();i++){}
+  return domain;
+}
+function clusterPreview(teamId, destroyed){
+  if(destroyed<=0) return {};
+  const contrib={};
+  Object.entries(gameState.clusterContributions).forEach(([ti,m])=>{contrib[String(ti)]={...m};});
+  const total=gameState.teams.reduce((s,t)=>s+t.destroyed,0)+destroyed;
+  let remaining=destroyed, current=total-destroyed;
+  const penalties={};
+  while(remaining>0){
+    const ti=Math.floor(current/100), te=(ti+1)*100, space=te-current, amt=Math.min(remaining, space);
+    const key=String(ti);
+    if(!contrib[key]) contrib[key]={};
+    const idKey=String(teamId);
+    if(!contrib[key][idKey]) contrib[key][idKey]=0;
+    contrib[key][idKey]+=amt;
+    if(current+amt>=te){
+      let maxId=null, maxC=0;
+      Object.entries(contrib[key]).forEach(([id,c])=>{if(c>maxC){maxC=c;maxId=id;}});
+      if(maxId) penalties[maxId]=(penalties[maxId]||0)+clusterPenaltyAmount(ti);
+    }
+    current+=amt; remaining-=amt;
+  }
+  return penalties;
+}
+function futureClusterRisk(team, destroyed){
+  if(destroyed<=0) return 0;
+  let total=gameState.teams.reduce((s,t)=>s+t.destroyed,0);
+  let left=destroyed, risk=0;
+  const contrib={};
+  Object.entries(gameState.clusterContributions).forEach(([ti,m])=>{contrib[String(ti)]={...m};});
+  while(left>0){
+    const ti=Math.floor(total/100);
+    const space=(ti+1)*100-total;
+    const amt=Math.min(left, space);
+    const key=String(ti);
+    if(!contrib[key]) contrib[key]={};
+    const id=String(team.id);
+    const myBefore=Number(contrib[key][id]||0);
+    if(amt<space){
+      const myAfter=myBefore+amt;
+      let otherMax=0;
+      Object.entries(contrib[key]).forEach(([k,c])=>{if(k!==id) otherMax=Math.max(otherMax, Number(c));});
+      if(myAfter>otherMax){
+        const finishP=0.42+0.5*(1-space/100);
+        risk+=clusterPenaltyAmount(ti)*Math.min(0.9, finishP)*0.82;
+      }
+      break;
+    }
+    contrib[key][id]=myBefore+amt;
+    total+=amt; left-=amt;
+  }
+  return risk;
+}
+function utilityForValue(team, v, speed, persona, remaining){
+  if(v<=0) return {u:-1e6, o:miningOutcome(0,'slow'), selfPen:0, otherId:null};
+  const o=miningOutcome(v, speed);
+  const pens=clusterPreview(team.id, o.destroyed);
+  const selfPen=pens[String(team.id)]||0;
+  let otherPen=0, otherId=null, otherBest=0;
+  Object.entries(pens).forEach(([id,p])=>{
+    if(id!==String(team.id)&&p>otherBest){otherBest=p;otherId=id;otherPen+=p;}
+    else if(id!==String(team.id)) otherPen+=p;
+  });
+  const future=futureClusterRisk(team, o.destroyed);
+  const net=o.extracted - persona.penaltyWeight*selfPen - persona.penaltyWeight*future - o.destroyed*persona.ruin + persona.spite*otherPen;
+  const perDay=net/Math.max(1, o.days);
+  const leaderNet=Math.max(0, ...gameState.teams.map(netScore));
+  const gap=leaderNet-netScore(team);
+  let tax=rivalTempo(team)*persona.tempo;
+  if(gap>18) tax*=1.18;
+  if(gap===0&&netScore(team)>25) tax*=0.78;
+  const scarcity=Math.max(0, Math.min(1, (remaining-6)/36));
+  let u=scarcity*((perDay-tax)*12) + (1-scarcity)*net;
+  const bias=persona.speedBias[speed]||1;
+  u+=(bias-1)*7;
+  return {u, o, selfPen, otherId};
+}
+function bestSpeed(team, v, persona){
+  const remaining=remainingOpenCells();
+  let best=null;
+  ['fast','medium','slow'].forEach(sp=>{
+    const scored=utilityForValue(team, v, sp, persona, remaining);
+    if(!best||scored.u>best.u) best={name:sp, ...scored};
+  });
+  const other=best.otherId?gameState.teams.find(t=>String(t.id)===String(best.otherId)):null;
+  best.reason=speedReason(team, v, best.name, best.o, best.selfPen, other?other.name:null);
+  return best;
+}
+function speedReason(team, v, speed, o, selfPen, otherName){
+  const label=speedLabel(speed);
+  if(team.cpu==='blaze'){
+    if(selfPen>0) return `${label} on ${v} — eats the −${selfPen} and keeps the tempo`;
+    if(speed==='fast') return `${label} on ${v} — ${o.extracted} out, ${o.destroyed} burned, ${o.days}d`;
+    return `${label} on ${v} — ${o.extracted} over ${o.days} days`;
+  }
+  if(team.cpu==='lumen'){
+    if(o.destroyed===0) return `CAREFUL on ${v} — full bank, the cluster stays hungry`;
+    if(selfPen>0) return `${label} on ${v} — the −${selfPen} was still the cleanest cut`;
+    return `${label} on ${v} — keeps ${o.extracted}, only ${o.destroyed} destroyed`;
+  }
+  if(otherName) return `${label} on ${v} — the cluster bill lands on ${otherName}`;
+  if(selfPen>0) return `${label} on ${v} — paying −${selfPen} still wins the day`;
+  if(o.destroyed===0) return `CAREFUL on ${v} — any burn would own the cluster`;
+  return `${label} on ${v} — ${o.extracted} net plan, ${o.destroyed} into the cluster over ${o.days}d`;
+}
+function denialUtility(team, cell, domain, persona){
+  let ev=0, knownHigh=0;
+  Object.values(gameState.cells).forEach(c=>{
+    if(c.mined||c.closed||c.id===cell.id) return;
+    if(c.row!==cell.row&&c.letter!==cell.letter) return;
+    const vals=domain[c.id]||[0];
+    const e=vals.reduce((s,v)=>s+v,0)/Math.max(1, vals.length);
+    ev+=e;
+    if(vals.length===1&&vals[0]>=50) knownHigh+=vals[0];
+  });
+  const eff=0.62;
+  const leader=[...gameState.teams].sort((a,b)=>netScore(b)-netScore(a))[0];
+  const gap=leader?netScore(leader)-netScore(team):0;
+  const pressure=gap>8?1.12+Math.min(gap,120)/160:(gap<-10?0.48:0.78);
+  const steal=knownHigh*eff*(leader&&leader.id!==team.id?0.74:0.12);
+  const fog=(ev-knownHigh)*eff*0.07;
+  const myLoss=ev*eff*persona.share;
+  return persona.denial*pressure*(steal+fog) - myLoss - 2.6;
+}
+function zeroReason(team, cell){
+  const leader=[...gameState.teams].sort((a,b)=>netScore(b)-netScore(a))[0];
+  const gap=leader?netScore(leader)-netScore(team):0;
+  if(team.cpu==='blaze') return gap>0?`Scorches row ${cell.row} and column ${cell.letter} while ${gap} behind ${leader.name}`:`Seals row ${cell.row} and column ${cell.letter} before the field feeds`;
+  if(team.cpu==='lumen') return `Rare seal — row ${cell.row} and column ${cell.letter} were worth more gone`;
+  return `Denial beats mining: row ${cell.row} and column ${cell.letter}`;
+}
+function positionalNudge(cell, persona){
+  const col=cell.letter.charCodeAt(0)-65;
+  const dist=Math.hypot(cell.row-5, col-5);
+  if(persona.key==='blaze') return (7.2-dist)*0.22;
+  if(persona.key==='lumen') return dist*0.16;
+  const known=Object.values(gameState.cells).filter(c=>c.row===cell.row&&(c.mined||c.closed)).length;
+  if(known===0) return 0.35;
+  if(known>=4) return 0.9;
+  return 0.1;
+}
+function passUtility(team, persona){return -rivalTempo(team)*persona.tempo*10;}
+function rankCells(team, domain, persona){
+  const remaining=remainingOpenCells();
+  return Object.values(gameState.cells)
+    .filter(c=>!c.mined&&!c.closed)
+    .map(cell=>({cell, u:expectedCellUtility(team, cell, domain, persona, remaining)}))
+    .sort((a,b)=>b.u-a.u);
+}
+function expectedCellUtility(team, cell, domain, persona, remaining){
+  const vals=domain[cell.id];
+  if(!vals||!vals.length) return -1e9;
+  let sum=0;
+  vals.forEach(v=>{
+    if(v===0) sum+=denialUtility(team, cell, domain, persona);
+    else {
+      let best=-Infinity;
+      ['fast','medium','slow'].forEach(sp=>{best=Math.max(best, utilityForValue(team, v, sp, persona, remaining).u);});
+      sum+=best;
+    }
+  });
+  let u=sum/vals.length;
+  u-=persona.caution*domainSpread(vals)*0.08;
+  u+=positionalNudge(cell, persona);
+  u+=(Math.random()-0.5)*persona.chaos;
+  return u;
+}
+function decideCpuMove(team){
+  const persona=CPU_PERSONAS[team.cpu];
+  if(!persona) return {type:'pass', reason:'No persona'};
+  if(!team.memory) team.memory={};
+  const banned=new Set();
+  let peeks=0;
+  for(let step=0; step<8; step++){
+    const domain=buildDomains(team.memory);
+    const ranked=rankCells(team, domain, persona).filter(x=>!banned.has(x.cell.id));
+    if(!ranked.length) return {type:'pass', reason:'No open crust'};
+    const top=ranked[0];
+    if(top.u<passUtility(team, persona)){
+      return {type:'pass', reason:persona.key==='lumen'?'Nothing clean enough to touch':'Holds — every option feeds the wrong ledger'};
+    }
+    const vals=domain[top.cell.id];
+    if(vals.length===1){
+      if(vals[0]===0){
+        if(denialUtility(team, top.cell, domain, persona)>0) return {type:'zero', cellId:top.cell.id, reason:zeroReason(team, top.cell)};
+        banned.add(top.cell.id); continue;
+      }
+      const speed=bestSpeed(team, vals[0], persona);
+      return {type:'mine', cellId:top.cell.id, speed:speed.name, reason:speed.reason};
+    }
+    if(peeks>=3){
+      const known=ranked.find(x=>domain[x.cell.id].length===1&&domain[x.cell.id][0]>0);
+      if(known){
+        const speed=bestSpeed(team, domain[known.cell.id][0], persona);
+        return {type:'mine', cellId:known.cell.id, speed:speed.name, reason:speed.reason};
+      }
+      return {type:'pass', reason:'Backed off three void cells'};
+    }
+    const seen=peekCell(team, top.cell);
+    peeks++;
+    if(seen===0){
+      const d2=buildDomains(team.memory);
+      const dv=denialUtility(team, top.cell, d2, persona);
+      const alt=ranked[1]?ranked[1].u:0;
+      if(dv>0&&dv>=Math.max(0, alt)*0.9) return {type:'zero', cellId:top.cell.id, reason:zeroReason(team, top.cell)};
+      banned.add(top.cell.id); continue;
+    }
+    const speed=bestSpeed(team, seen, persona);
+    return {type:'mine', cellId:top.cell.id, speed:speed.name, reason:speed.reason};
+  }
+  return {type:'pass', reason:'No line worth the day'};
 }
 
 // ─── Boot ─────────────────────────────────────────────────────────────────────
@@ -823,6 +1807,8 @@ renderClusterVisual();
 updateHeaderCluster();
 updateTotals();
 document.getElementById('teamNameInput').addEventListener('keypress',e=>{if(e.key==='Enter')createTeam();});
+const soloNameInput=document.getElementById('soloNameInput');
+if(soloNameInput) soloNameInput.addEventListener('keypress',e=>{if(e.key==='Enter')startSoloMatch();});
 </script>
 </body>
 </html>
