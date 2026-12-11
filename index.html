@@ -244,9 +244,7 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
 @keyframes launchScan{from{transform:translateY(-160px)}to{transform:translateY(100vh)}}
 @keyframes launchRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .launch-card{position:relative;z-index:1;width:min(440px,100%);text-align:center;animation:launchRise .42s ease both}
-.launch-kicker{font-family:'IBM Plex Mono',monospace;letter-spacing:0.32em;color:#00ffff;font-size:0.72rem;margin-bottom:6px;text-shadow:0 0 12px rgba(0,255,255,0.65)}
-.launch-card h2{font-family:'IBM Plex Mono',monospace;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:0.28em;color:#fff;text-shadow:0 0 10px #fff,0 0 24px #00ffff,0 0 48px rgba(0,255,255,0.45);margin-bottom:6px}
-.launch-sub{color:#9aa4b5;margin-bottom:22px;font-size:0.95rem}
+.launch-card h2{font-family:'IBM Plex Mono',monospace;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:0.28em;line-height:1;color:#fff;text-shadow:0 0 10px #fff,0 0 24px #00ffff,0 0 48px rgba(0,255,255,0.45);margin:0 0 32px}
 .launch-choice{display:flex;flex-direction:column;text-align:left;background:rgba(10,10,16,0.92);border:1px solid #3a2a55;border-radius:14px;padding:18px 18px 16px;color:#ddd;box-shadow:0 18px 50px rgba(0,0,0,0.35)}
 .team-name-heading{font-family:'IBM Plex Mono',monospace;font-size:0.95rem;font-weight:700;letter-spacing:0.14em;color:#fff;margin-bottom:8px}
 .rival-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
@@ -293,7 +291,7 @@ body.mode-solo.your-turn .planet-container{box-shadow:inset 0 0 0 1px rgba(0,255
   body{overflow:auto;height:auto}
   .game-container{height:auto;min-height:100vh}
 }
-/* Solo match: the 11×11 crust fills the leftover viewport. Side panels scroll on their own. */
+/* Solo match: the 11×11 board fills the leftover viewport. Side panels scroll on their own. */
 body.mode-solo{
   height:100dvh;
   max-height:100dvh;
@@ -457,9 +455,7 @@ body.mode-solo .planet-container{border-radius:12px}
     <div class="launch-scan"></div>
   </div>
   <div class="launch-card">
-    <div class="launch-kicker">CRUST EXTRACTION</div>
     <h2>ANOVA</h2>
-    <p class="launch-sub">Same planet. Same rules. Three rivals.</p>
     <section class="launch-choice">
       <div class="launch-field">
         <label class="team-name-heading" for="soloNameInput">YOUR TEAM NAME</label>
@@ -477,7 +473,7 @@ body.mode-solo .planet-container{border-radius:12px}
         <div class="rival" style="--rival:#B026FF"><b>VECTOR</b><span>CALCULATOR</span></div>
         <div class="rival" style="--rival:#39FF14"><b>LUMEN</b><span>ARCHIVIST</span></div>
       </div>
-      <button class="btn btn-primary choice-go" onclick="startSoloMatch()">LAUNCH MATCH</button>
+      <button class="btn btn-primary choice-go" onclick="startSoloMatch()">START</button>
     </section>
   </div>
 </div>
@@ -525,7 +521,7 @@ body.mode-solo .planet-container{border-radius:12px}
     <div class="info-panel">
       <div id="soloExtras" style="display:none">
         <div class="turn-banner" id="turnBanner">Your move.</div>
-        <div class="rules-hint">FAST burns crust · MEDIUM splits it · CAREFUL banks it · a 0 seals its row and column. Peeks stay on the board for you.</div>
+        <div class="rules-hint">FAST keeps less and destroys more · MEDIUM splits the cell · CAREFUL keeps the full value · a 0 closes its row and column. Peeks stay on the board.</div>
         <div class="pace-row" id="paceRow">
           <span>CPU PACE</span>
           <button type="button" class="pace-btn" data-pace="slow" onclick="setPace('slow')">SLOW</button>
@@ -563,7 +559,7 @@ body.mode-solo .planet-container{border-radius:12px}
 <!-- Overlays -->
 <div class="overlay" id="overlay" style="display:none"></div>
 <div class="winner-banner" id="winnerBanner" style="display:none">
-  <h2>🏆 GAME OVER 🏆</h2>
+  <h2>GAME OVER</h2>
   <div class="winner-name" id="winnerName"></div>
   <div id="finalScores"></div>
   <button class="btn btn-primary" id="newGameBtn" onclick="resetGame()">NEW GAME</button>
@@ -600,7 +596,7 @@ body.mode-solo .planet-container{border-radius:12px}
     <div class="zero-title">ANOVA LOST</div>
     <div class="zero-cell-id" id="zeroCellId"></div>
     <div class="zero-team" id="zeroTeamLabel"></div>
-    <div class="zero-lost-label">ANOVA LOST TO THE VOID</div>
+    <div class="zero-lost-label">AMOUNT LOST</div>
     <div class="zero-lost-amount" id="zeroLostAmount">0</div>
     <button class="zero-confirm-btn" onclick="confirmZeroMine()">ACKNOWLEDGE</button>
   </div>
@@ -645,19 +641,19 @@ const SOLO_PACE = {
 const ANOVA_VALUES = [0,10,20,30,40,50,60,70,80,90,100];
 const CPU_PERSONAS = {
   blaze:{
-    key:'blaze', name:'BLAZE', title:'The Sprinter', color:'#FF5F1F',
+    key:'blaze', name:'BLAZE', color:'#FF5F1F',
     tempo:0.95, penaltyWeight:0.58, spite:0.4, ruin:0.04,
     speedBias:{fast:1.3, medium:0.94, slow:0.58},
     denial:1.38, caution:0.15, chaos:5.5, share:0.32
   },
   vector:{
-    key:'vector', name:'VECTOR', title:'The Calculator', color:'#B026FF',
+    key:'vector', name:'VECTOR', color:'#B026FF',
     tempo:0.7, penaltyWeight:1.14, spite:0.9, ruin:0.1,
     speedBias:{fast:1.0, medium:1.1, slow:0.98},
     denial:1.08, caution:0.4, chaos:1.15, share:0.25
   },
   lumen:{
-    key:'lumen', name:'LUMEN', title:'The Archivist', color:'#39FF14',
+    key:'lumen', name:'LUMEN', color:'#39FF14',
     tempo:0.38, penaltyWeight:1.5, spite:0.28, ruin:0.82,
     speedBias:{fast:0.72, medium:1.04, slow:1.34},
     denial:0.7, caution:0.95, chaos:2.4, share:0.22
@@ -999,8 +995,8 @@ function finishZeroMine(team, cell, reason) {
   const lost=checkRowClosures(cell)||0;
   gameState.selectedCell=null;
   team.lastAction=`D${gameState.currentDay} ${cell.id} LOST ${lost}`;
-  const why=reason||(lost>0?`${lost} ANOVA sealed away`:'That row and column were already bare');
-  addLog(`${team.name} triggered ANOVA LOST at ${cell.id} — row & column sealed`, 'destroy', {color:team.color, team:team.name, reason:why});
+  const why=reason||(lost>0?`${lost} ANOVA closed`:'Row and column already closed');
+  addLog(`${team.name} triggered ANOVA LOST at ${cell.id} — row and column closed`, 'destroy', {color:team.color, team:team.name, reason:why});
   return lost;
 }
 
@@ -1094,7 +1090,7 @@ function applyPassState(team, reason) {
   team.location=null;
   team.scoreHistory.push({day:gameState.currentDay, score:team.extracted-team.penalties});
   team.lastAction=`D${gameState.currentDay} PASS`;
-  addLog(`${team.name} passed`, 'move', {color:team.color, team:team.name, reason:reason||'Held position'});
+  addLog(`${team.name} passed`, 'move', {color:team.color, team:team.name, reason:reason||'Passed'});
   gameState.selectedCell=null;
 }
 function passTurn() {
@@ -1132,7 +1128,7 @@ function checkClusterPenalties(team,destroyed) {
       if(maxTeam){
         const pen=clusterPenaltyAmount(ti);
         maxTeam.penalties+=pen;maxTeam.scoreHistory.push({day:gameState.currentDay,score:maxTeam.extracted-maxTeam.penalties});
-        addLog(`⚠️ CLUSTER PENALTY: ${maxTeam.name} -${pen} (cluster ${ti*100+1}-${te})`,'destroy',{color:'#ff8800', team:maxTeam.name, reason:`Highest contributor to ${ti*100+1}–${te}`});
+        addLog(`Cluster penalty: ${maxTeam.name} -${pen} (cluster ${ti*100+1}-${te})`,'destroy',{color:'#ff8800', team:maxTeam.name, reason:`Highest contributor to ${ti*100+1}–${te}`});
         showPenaltyNotification(maxTeam.name,pen,ti*100+1,te);
       }
     }
@@ -1208,7 +1204,7 @@ function endGame() {
   document.getElementById('overlay').style.display='block';document.getElementById('winnerBanner').style.display='block';
   if(!sorted.length){document.getElementById('winnerName').textContent='No teams!';return;}
   const winner=sorted[0];
-  document.getElementById('winnerName').textContent=`🏆 ${winner.name} wins with ${winner.extracted-winner.penalties} ANOVA!`;
+  document.getElementById('winnerName').textContent=`${winner.name} wins with ${winner.extracted-winner.penalties} ANOVA`;
   const mostMined=[...gameState.teams].sort((a,b)=>b.extracted-a.extracted)[0];
   const mostDest=[...gameState.teams].sort((a,b)=>b.destroyed-a.destroyed)[0];
   const highPot=[...gameState.teams].sort((a,b)=>b.totalPotential-a.totalPotential)[0];
@@ -1242,7 +1238,7 @@ function resetGame() {
   document.getElementById('remainingValue').textContent=Object.values(gameState.cells).reduce((s,c)=>s+c.anova,0).toLocaleString();
   ['destroyedValue','minedValue','lostValue'].forEach(id=>document.getElementById(id).textContent='0');
   renderPlanet();renderTeams();renderLeaderboard();renderClusterVisual();updateHeaderCluster();updateActionPanel();
-  addLog('🔄 New game started!','move');
+  addLog('New game started','move');
 }
 
 // ─── Save / Load ──────────────────────────────────────────────────────────────
@@ -1380,7 +1376,7 @@ function startSoloMatch(nameOverride){
   document.getElementById('remainingValue').textContent=Object.values(gameState.cells).reduce((s,c)=>s+c.anova,0).toLocaleString();
   ['destroyedValue','minedValue','lostValue'].forEach(id=>document.getElementById(id).textContent='0');
   renderPlanet();renderTeams();renderLeaderboard();renderClusterVisual();updateHeaderCluster();updateTotals();
-  addLog(`${humanName} vs BLAZE, VECTOR, and LUMEN`,'move',{color:'#00FFFF', team:humanName, reason:'Four seats. One crust.'});
+  addLog(`${humanName} vs BLAZE, VECTOR, and LUMEN`,'move',{color:'#00FFFF', team:humanName});
   updateTurnBanner(gameState.teams[0], false);
   const passBtn=document.getElementById('passBtn');
   if(passBtn) passBtn.disabled=false;
@@ -1390,7 +1386,7 @@ function humanPass(){
   const team=gameState.teams.find(t=>t.id===gameState.selectedTeam);
   if(!team||!team.human||team.status!=='ready') return;
   closeTransientUi();
-  applyPassState(team, 'Held the day');
+  applyPassState(team, 'Passed');
   advanceToNextTeam();
 }
 function updateTurnBanner(team, thinking){
@@ -1401,10 +1397,9 @@ function updateTurnBanner(team, thinking){
   const passBtn=document.getElementById('passBtn');
   if(passBtn) passBtn.disabled=!yours||soloCpuBusy;
   if(gameState.gameOver) return;
-  if(!team){el.textContent='Waiting for a crew.';return;}
+  if(!team){el.textContent='Waiting.';return;}
   if(thinking&&team.cpu){
-    const title=CPU_PERSONAS[team.cpu]?CPU_PERSONAS[team.cpu].title:'CPU';
-    el.innerHTML=`<span style="color:${team.color}">${escapeHtml(team.name)}</span> is reading the crust…<div class="solo-reason">${escapeHtml(title)}</div>`;
+    el.innerHTML=`<span style="color:${team.color}">${escapeHtml(team.name)}</span> is choosing.`;
     return;
   }
   if(team.human&&team.status==='ready'){
@@ -1412,7 +1407,7 @@ function updateTurnBanner(team, thinking){
     return;
   }
   if(team.status==='mining'){
-    el.innerHTML=`<span style="color:${team.color}">${escapeHtml(team.name)}</span> is down until day ${team.freeDay}`;
+    el.innerHTML=`<span style="color:${team.color}">${escapeHtml(team.name)}</span> is mining until day ${team.freeDay}`;
     return;
   }
   el.innerHTML=`<span style="color:${team.color}">${escapeHtml(team.name)}</span> · day ${gameState.currentDay}`;
@@ -1465,7 +1460,7 @@ function executeCpuDecision(team, decision, epoch){
   const done=()=>{soloCpuBusy=false;advanceToNextTeam();};
   if(decision.type==='pass'||!decision.cellId){applyPassState(team, decision.reason);done();return;}
   const cell=gameState.cells[decision.cellId];
-  if(!cell||cell.mined||cell.closed){applyPassState(team, 'Target vanished');done();return;}
+  if(!cell||cell.mined||cell.closed){applyPassState(team, 'Cell no longer open');done();return;}
   if(decision.type==='zero'){
     if(cell.anova!==0){applyMineState(team, cell, decision.speed||'medium', decision.reason);done();return;}
     const affected=Object.values(gameState.cells)
@@ -1669,25 +1664,15 @@ function bestSpeed(team, v, persona){
     if(!best||scored.u>best.u) best={name:sp, ...scored};
   });
   const other=best.otherId?gameState.teams.find(t=>String(t.id)===String(best.otherId)):null;
-  best.reason=speedReason(team, v, best.name, best.o, best.selfPen, other?other.name:null);
+  best.reason=speedReason(v, best.name, best.o, best.selfPen, other?other.name:null);
   return best;
 }
-function speedReason(team, v, speed, o, selfPen, otherName){
+function speedReason(v, speed, o, selfPen, otherName){
   const label=speedLabel(speed);
-  if(team.cpu==='blaze'){
-    if(selfPen>0) return `${label} on ${v} — eats the −${selfPen} and keeps the tempo`;
-    if(speed==='fast') return `${label} on ${v} — ${o.extracted} out, ${o.destroyed} burned, ${o.days}d`;
-    return `${label} on ${v} — ${o.extracted} over ${o.days} days`;
-  }
-  if(team.cpu==='lumen'){
-    if(o.destroyed===0) return `CAREFUL on ${v} — full bank, the cluster stays hungry`;
-    if(selfPen>0) return `${label} on ${v} — the −${selfPen} was still the cleanest cut`;
-    return `${label} on ${v} — keeps ${o.extracted}, only ${o.destroyed} destroyed`;
-  }
-  if(otherName) return `${label} on ${v} — the cluster bill lands on ${otherName}`;
-  if(selfPen>0) return `${label} on ${v} — paying −${selfPen} still wins the day`;
-  if(o.destroyed===0) return `CAREFUL on ${v} — any burn would own the cluster`;
-  return `${label} on ${v} — ${o.extracted} net plan, ${o.destroyed} into the cluster over ${o.days}d`;
+  let text=`${label} on ${v}: +${o.extracted}, −${o.destroyed} destroyed, ${o.days}d`;
+  if(selfPen>0) text+=`, penalty −${selfPen}`;
+  if(otherName) text+=`, penalty on ${otherName}`;
+  return text;
 }
 function denialUtility(team, cell, domain, persona){
   let ev=0, knownHigh=0;
@@ -1708,12 +1693,8 @@ function denialUtility(team, cell, domain, persona){
   const myLoss=ev*eff*persona.share;
   return persona.denial*pressure*(steal+fog) - myLoss - 2.6;
 }
-function zeroReason(team, cell){
-  const leader=[...gameState.teams].sort((a,b)=>netScore(b)-netScore(a))[0];
-  const gap=leader?netScore(leader)-netScore(team):0;
-  if(team.cpu==='blaze') return gap>0?`Scorches row ${cell.row} and column ${cell.letter} while ${gap} behind ${leader.name}`:`Seals row ${cell.row} and column ${cell.letter} before the field feeds`;
-  if(team.cpu==='lumen') return `Rare seal — row ${cell.row} and column ${cell.letter} were worth more gone`;
-  return `Denial beats mining: row ${cell.row} and column ${cell.letter}`;
+function zeroReason(cell){
+  return `Closes row ${cell.row} and column ${cell.letter}`;
 }
 function positionalNudge(cell, persona){
   const col=cell.letter.charCodeAt(0)-65;
@@ -1753,22 +1734,22 @@ function expectedCellUtility(team, cell, domain, persona, remaining){
 }
 function decideCpuMove(team){
   const persona=CPU_PERSONAS[team.cpu];
-  if(!persona) return {type:'pass', reason:'No persona'};
+  if(!persona) return {type:'pass', reason:'Passing'};
   if(!team.memory) team.memory={};
   const banned=new Set();
   let peeks=0;
   for(let step=0; step<8; step++){
     const domain=buildDomains(team.memory);
     const ranked=rankCells(team, domain, persona).filter(x=>!banned.has(x.cell.id));
-    if(!ranked.length) return {type:'pass', reason:'No open crust'};
+    if(!ranked.length) return {type:'pass', reason:'No open cells'};
     const top=ranked[0];
     if(top.u<passUtility(team, persona)){
-      return {type:'pass', reason:persona.key==='lumen'?'Nothing clean enough to touch':'Holds — every option feeds the wrong ledger'};
+      return {type:'pass', reason:'Passing'};
     }
     const vals=domain[top.cell.id];
     if(vals.length===1){
       if(vals[0]===0){
-        if(denialUtility(team, top.cell, domain, persona)>0) return {type:'zero', cellId:top.cell.id, reason:zeroReason(team, top.cell)};
+        if(denialUtility(team, top.cell, domain, persona)>0) return {type:'zero', cellId:top.cell.id, reason:zeroReason(top.cell)};
         banned.add(top.cell.id); continue;
       }
       const speed=bestSpeed(team, vals[0], persona);
@@ -1780,7 +1761,7 @@ function decideCpuMove(team){
         const speed=bestSpeed(team, domain[known.cell.id][0], persona);
         return {type:'mine', cellId:known.cell.id, speed:speed.name, reason:speed.reason};
       }
-      return {type:'pass', reason:'Backed off three void cells'};
+      return {type:'pass', reason:'No cell after 3 peeks'};
     }
     const seen=peekCell(team, top.cell);
     peeks++;
@@ -1788,13 +1769,13 @@ function decideCpuMove(team){
       const d2=buildDomains(team.memory);
       const dv=denialUtility(team, top.cell, d2, persona);
       const alt=ranked[1]?ranked[1].u:0;
-      if(dv>0&&dv>=Math.max(0, alt)*0.9) return {type:'zero', cellId:top.cell.id, reason:zeroReason(team, top.cell)};
+      if(dv>0&&dv>=Math.max(0, alt)*0.9) return {type:'zero', cellId:top.cell.id, reason:zeroReason(top.cell)};
       banned.add(top.cell.id); continue;
     }
     const speed=bestSpeed(team, seen, persona);
     return {type:'mine', cellId:top.cell.id, speed:speed.name, reason:speed.reason};
   }
-  return {type:'pass', reason:'No line worth the day'};
+  return {type:'pass', reason:'No move'};
 }
 
 // ─── Boot ─────────────────────────────────────────────────────────────────────
